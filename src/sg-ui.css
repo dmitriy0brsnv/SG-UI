@@ -1,0 +1,19 @@
+/* Shadow Genetics UI
+ * Public entry point for Tilda and other hosts.
+ */
+
+:root {
+  --sg-color-void: #09090b;
+  --sg-color-surface: #131316;
+  --sg-color-text: #f4f4f5;
+  --sg-color-text-muted: #a1a1aa;
+  --sg-color-accent: #d3ff4e;
+  --sg-radius-control: 14px;
+  --sg-space-1: 4px;
+  --sg-space-2: 8px;
+  --sg-space-3: 12px;
+  --sg-space-4: 16px;
+  --sg-transition-base: 180ms cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Components are added below as their behaviours are specified. */
