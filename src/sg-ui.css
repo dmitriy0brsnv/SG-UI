@@ -14,6 +14,7 @@
   --sg-grid-gutter: 20px;
   --sg-grid-columns: 1;
   --sg-content-container-max: 100%;
+  --sg-dock-frame-height: 96px;
 
   /* Color is provisional: it exists only to make the skeleton legible. */
   --sg-color-void: #09090b;
@@ -68,18 +69,26 @@ body.sg-ui {
   font-family: Arial, sans-serif;
 }
 
-/* The one allowed page structure: content surface, optional fast action, dock. */
+/*
+ * Page shell: the Dock owns a bottom frame. The content surface sits over the
+ * background, scrolls independently, and is resized to the measured Dock
+ * height by sg-ui.js. The fallback below prevents overlap before JavaScript.
+ */
 .sg-page-shell {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  block-size: 100dvb;
   min-block-size: 100dvb;
   overflow: clip;
+  background: var(--sg-color-void);
 }
 
 .sg-page-content {
   position: relative;
-  flex: 1 0 auto;
-  min-block-size: 100dvb;
+  z-index: 1;
+  block-size: calc(100% - var(--sg-dock-frame-height));
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--sg-base-padding);
   background: var(--sg-color-surface);
   border-end-start-radius: var(--sg-radius-base);
@@ -138,7 +147,7 @@ body.sg-ui {
 
 /* Dock layout only. Its buttons and interaction states are specified later. */
 .sg-dock {
-  position: fixed;
+  position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 10;
@@ -148,14 +157,14 @@ body.sg-ui {
   gap: var(--sg-dock-padding);
   padding-inline: var(--sg-base-padding);
   padding-block-end: calc(var(--sg-dock-padding) + env(safe-area-inset-bottom));
-  pointer-events: none;
+  background: var(--sg-color-void);
+  border-end-start-radius: var(--sg-radius-base);
+  border-end-end-radius: var(--sg-radius-base);
+  overflow: clip;
 }
 
 .sg-dock[data-sg-dock-state="expanded"] {
-  inset-block-start: 0;
-  justify-content: flex-end;
   padding-block-start: var(--sg-dock-padding);
-  pointer-events: auto;
 }
 
 /* Each row hugs its controls. Several rows are separated by Dock Padding. */
@@ -165,7 +174,6 @@ body.sg-ui {
   gap: var(--sg-dock-padding);
   inline-size: fit-content;
   max-inline-size: 100%;
-  pointer-events: auto;
 }
 
 .sg-dock__slot[data-sg-align="center"] { align-self: center; }
