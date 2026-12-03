@@ -13,6 +13,7 @@
   /* Grid */
   --sg-grid-gutter: 20px;
   --sg-grid-columns: 1;
+  --sg-content-container-max: 100%;
 
   /* Color is provisional: it exists only to make the skeleton legible. */
   --sg-color-void: #09090b;
@@ -28,15 +29,28 @@
 }
 
 @media (min-width: 768px) {
-  :root { --sg-grid-columns: 6; }
+  :root {
+    --sg-grid-columns: 6;
+    --sg-content-container-max: 540px;
+  }
 }
 
 @media (min-width: 992px) {
-  :root { --sg-grid-columns: 8; }
+  :root {
+    --sg-grid-columns: 8;
+    --sg-content-container-max: 780px;
+  }
 }
 
 @media (min-width: 1440px) {
-  :root { --sg-grid-columns: 12; }
+  :root {
+    --sg-grid-columns: 12;
+    --sg-content-container-max: 1200px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root { --sg-content-container-max: 1440px; }
 }
 
 .sg-ui,
@@ -65,17 +79,18 @@ body.sg-ui {
 .sg-page-content {
   position: relative;
   flex: 1 0 auto;
-  min-block-size: 0;
+  min-block-size: 100dvb;
   padding: var(--sg-base-padding);
-  margin-block-end: var(--sg-base-padding);
   background: var(--sg-color-surface);
   border-end-start-radius: var(--sg-radius-base);
   border-end-end-radius: var(--sg-radius-base);
 }
 
-/* The blue area from the specification: a semantic wrapper, not a visible layer. */
+/* The blue area from the specification: the centred content container. */
 .sg-content-area {
+  inline-size: min(100%, var(--sg-content-container-max));
   min-block-size: 100%;
+  margin-inline: auto;
 }
 
 .sg-grid {
@@ -108,30 +123,39 @@ body.sg-ui {
 
 /* A component can deliberately leave the content padding under stated rules. */
 .sg-ui [data-sg-bleed="all"] {
-  inline-size: calc(100% + (var(--sg-base-padding) * 2));
-  margin-inline: calc(var(--sg-base-padding) * -1);
+  inline-size: 100vw;
+  max-inline-size: none;
+  margin-inline: calc(50% - 50vw);
 }
 
 @media (max-width: 767px) {
   .sg-ui [data-sg-bleed="mobile"] {
-    inline-size: calc(100% + (var(--sg-base-padding) * 2));
-    margin-inline: calc(var(--sg-base-padding) * -1);
+    inline-size: 100vw;
+    max-inline-size: none;
+    margin-inline: calc(50% - 50vw);
   }
 }
 
 /* Dock layout only. Its buttons and interaction states are specified later. */
 .sg-dock {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--sg-dock-padding);
   padding-inline: var(--sg-base-padding);
   padding-block-end: calc(var(--sg-dock-padding) + env(safe-area-inset-bottom));
-  background: var(--sg-color-void);
+  pointer-events: none;
 }
 
 .sg-dock[data-sg-dock-state="expanded"] {
+  inset-block-start: 0;
+  justify-content: flex-end;
   padding-block-start: var(--sg-dock-padding);
+  pointer-events: auto;
 }
 
 /* Each row hugs its controls. Several rows are separated by Dock Padding. */
@@ -141,6 +165,7 @@ body.sg-ui {
   gap: var(--sg-dock-padding);
   inline-size: fit-content;
   max-inline-size: 100%;
+  pointer-events: auto;
 }
 
 .sg-dock__slot[data-sg-align="center"] { align-self: center; }
