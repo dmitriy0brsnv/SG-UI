@@ -9,7 +9,6 @@
 
 ```html
 <link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/sg-ui.css">
-<script defer src="https://dmitriy0brsnv.github.io/SG-UI/sg-ui.js"></script>
 ```
 
 Сохраните настройки.
@@ -18,7 +17,7 @@
 
 На нужной странице добавьте блок **T123 — HTML-код**. Вставьте в него целиком
 содержимое `src/examples/tilda-page-check.embed.html`, сохраните и опубликуйте
-страницу.
+страницу. В примере уже есть небольшой script только для кнопки открытия Dock.
 
 У корневого элемента тестовой страницы есть классы `sg-ui sg-check`: поэтому
 правила SG UI действуют только внутри этого блока и не переопределяют другие
