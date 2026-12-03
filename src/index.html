@@ -6,9 +6,34 @@
     <title>SG UI</title>
     <link rel="stylesheet" href="./sg-ui.css">
   </head>
-  <body style="margin:0; padding:32px; background:var(--sg-color-void); color:var(--sg-color-text); font-family:Arial,sans-serif">
-    <h1>Shadow Genetics UI</h1>
-    <p style="color:var(--sg-color-text-muted)">Библиотека подключена и готова к первому компоненту.</p>
+  <body class="sg-ui">
+    <main class="sg-page-shell">
+      <section class="sg-page-content" aria-label="Контентная область">
+        <div class="sg-content-area">
+          <div class="sg-grid">
+            <section class="sg-skeleton-block" data-sg-span="full">
+              Контентная поверхность: Base Padding 32 px, Base Radius 80 px.
+            </section>
+            <section class="sg-skeleton-block" data-sg-span="half">
+              12-колоночная сетка на широких экранах.
+            </section>
+            <section class="sg-skeleton-block" data-sg-span="half">
+              Gutter: 20 px. Число колонок адаптируется по ширине экрана.
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sg-dock" data-sg-dock-state="expanded" aria-label="Action Dock">
+        <div class="sg-dock__slot">
+          <button class="sg-demo-control" type="button">Первое действие</button>
+        </div>
+        <div class="sg-dock__slot">
+          <button class="sg-demo-control" type="button">Второе действие</button>
+          <button class="sg-demo-control" type="button">Третье действие</button>
+        </div>
+      </aside>
+    </main>
     <script src="./sg-ui.js"></script>
   </body>
 </html>

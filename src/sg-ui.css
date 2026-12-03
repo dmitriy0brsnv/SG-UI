@@ -1,19 +1,179 @@
-/* Shadow Genetics UI
- * Public entry point for Tilda and other hosts.
+/* Shadow Genetics UI — public CSS entry point.
+ * Page-shell rules are deliberately scoped to .sg-ui so a Tilda page is not
+ * globally reset merely by loading the library.
  */
 
 :root {
+  /* Foundation */
+  --sg-base-padding: 32px;
+  --sg-dock-padding: 20px;
+  --sg-radius-base: 80px;
+  --sg-radius-secondary: calc(var(--sg-radius-base) - var(--sg-base-padding));
+
+  /* Grid */
+  --sg-grid-gutter: 20px;
+  --sg-grid-columns: 1;
+
+  /* Color is provisional: it exists only to make the skeleton legible. */
   --sg-color-void: #09090b;
-  --sg-color-surface: #131316;
-  --sg-color-text: #f4f4f5;
-  --sg-color-text-muted: #a1a1aa;
-  --sg-color-accent: #d3ff4e;
-  --sg-radius-control: 14px;
-  --sg-space-1: 4px;
-  --sg-space-2: 8px;
-  --sg-space-3: 12px;
-  --sg-space-4: 16px;
-  --sg-transition-base: 180ms cubic-bezier(.2, .8, .2, 1);
+  --sg-color-surface: #e9eee7;
+  --sg-color-text: #10110f;
+  --sg-color-text-inverse: #f8f8f5;
+  --sg-color-placeholder: #dce3d9;
 }
 
-/* Components are added below as their behaviours are specified. */
+/* Bootstrap-aligned breakpoints; only the number of tracks changes here. */
+@media (min-width: 576px) {
+  :root { --sg-grid-columns: 4; }
+}
+
+@media (min-width: 768px) {
+  :root { --sg-grid-columns: 6; }
+}
+
+@media (min-width: 992px) {
+  :root { --sg-grid-columns: 8; }
+}
+
+@media (min-width: 1440px) {
+  :root { --sg-grid-columns: 12; }
+}
+
+.sg-ui,
+.sg-ui *,
+.sg-ui *::before,
+.sg-ui *::after {
+  box-sizing: border-box;
+}
+
+body.sg-ui {
+  min-inline-size: 320px;
+  margin: 0;
+  background: var(--sg-color-void);
+  color: var(--sg-color-text);
+  font-family: Arial, sans-serif;
+}
+
+/* The one allowed page structure: content surface, optional fast action, dock. */
+.sg-page-shell {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvb;
+  overflow: clip;
+}
+
+.sg-page-content {
+  position: relative;
+  flex: 1 0 auto;
+  min-block-size: 0;
+  padding: var(--sg-base-padding);
+  margin-block-end: var(--sg-base-padding);
+  background: var(--sg-color-surface);
+  border-end-start-radius: var(--sg-radius-base);
+  border-end-end-radius: var(--sg-radius-base);
+}
+
+/* The blue area from the specification: a semantic wrapper, not a visible layer. */
+.sg-content-area {
+  min-block-size: 100%;
+}
+
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sg-grid-columns), minmax(0, 1fr));
+  gap: var(--sg-grid-gutter);
+}
+
+.sg-grid > * { min-inline-size: 0; }
+
+/* A small, device-safe span vocabulary for the page skeleton. */
+.sg-ui [data-sg-span="full"] { grid-column: 1 / -1; }
+.sg-ui [data-sg-span="half"] { grid-column: 1 / -1; }
+
+@media (min-width: 576px) {
+  .sg-ui [data-sg-span="half"] { grid-column: span 2; }
+}
+
+@media (min-width: 768px) {
+  .sg-ui [data-sg-span="half"] { grid-column: span 3; }
+}
+
+@media (min-width: 992px) {
+  .sg-ui [data-sg-span="half"] { grid-column: span 4; }
+}
+
+@media (min-width: 1440px) {
+  .sg-ui [data-sg-span="half"] { grid-column: span 6; }
+}
+
+/* A component can deliberately leave the content padding under stated rules. */
+.sg-ui [data-sg-bleed="all"] {
+  inline-size: calc(100% + (var(--sg-base-padding) * 2));
+  margin-inline: calc(var(--sg-base-padding) * -1);
+}
+
+@media (max-width: 767px) {
+  .sg-ui [data-sg-bleed="mobile"] {
+    inline-size: calc(100% + (var(--sg-base-padding) * 2));
+    margin-inline: calc(var(--sg-base-padding) * -1);
+  }
+}
+
+/* Dock layout only. Its buttons and interaction states are specified later. */
+.sg-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sg-dock-padding);
+  padding-inline: var(--sg-base-padding);
+  padding-block-end: calc(var(--sg-dock-padding) + env(safe-area-inset-bottom));
+  background: var(--sg-color-void);
+}
+
+.sg-dock[data-sg-dock-state="expanded"] {
+  padding-block-start: var(--sg-dock-padding);
+}
+
+/* Each row hugs its controls. Several rows are separated by Dock Padding. */
+.sg-dock__slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sg-dock-padding);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
+.sg-dock__slot[data-sg-align="center"] { align-self: center; }
+.sg-dock__slot[data-sg-align="end"] { align-self: end; }
+
+/* Fast mode lives inside the content surface: Base Padding only, no Dock Padding. */
+.sg-fast-action {
+  position: absolute;
+  inset-inline: var(--sg-base-padding);
+  inset-block-end: var(--sg-base-padding);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sg-fast-action > * { pointer-events: auto; }
+
+/* Demonstration-only helpers. They are not component styles. */
+.sg-skeleton-block {
+  min-block-size: 160px;
+  padding: var(--sg-base-padding);
+  background: var(--sg-color-placeholder);
+  border-radius: var(--sg-radius-secondary);
+}
+
+.sg-skeleton-block[data-sg-bleed] { border-radius: 0; }
+
+.sg-demo-control {
+  min-block-size: 56px;
+  padding-inline: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sg-color-void);
+  color: var(--sg-color-text-inverse);
+  font: inherit;
+}

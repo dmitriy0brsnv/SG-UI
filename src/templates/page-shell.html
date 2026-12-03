@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SG UI page template</title>
+    <link rel="stylesheet" href="../sg-ui.css">
+  </head>
+  <body class="sg-ui">
+    <main class="sg-page-shell">
+      <section class="sg-page-content" aria-label="Содержание страницы">
+        <div class="sg-content-area">
+          <div class="sg-grid">
+            <!-- Обычный компонент: подчиняется Base Padding. -->
+            <section data-sg-span="full">Замените на контент страницы.</section>
+
+            <!--
+              Исключение: на телефоне растягивается до краёв экрана;
+              начиная с 768 px снова остаётся внутри контентной области.
+            -->
+            <figure data-sg-span="full" data-sg-bleed="mobile" style="margin-block: 0">
+              <img alt="" src="https://placehold.co/1600x700" style="display:block; inline-size:100%; block-size:auto">
+            </figure>
+          </div>
+        </div>
+
+        <!--
+          Для fast-сценария раскомментируйте блок: он использует только
+          Base Padding по краям и снизу, не создавая Dock Padding.
+        -->
+        <!--
+        <aside class="sg-fast-action" aria-label="Быстрое действие">
+          <button type="button">Действие</button>
+        </aside>
+        -->
+      </section>
+
+      <!--
+        Dock всегда следует после контентной области.
+        collapsed: только нижний Dock Padding.
+        expanded: добавляет верхний Dock Padding и промежутки между слотами.
+      -->
+      <aside class="sg-dock" data-sg-dock-state="collapsed" aria-label="Action Dock">
+        <div class="sg-dock__slot" data-sg-align="center">
+          <!-- Вставьте будущие контролы Dock. Слот растёт по их содержимому. -->
+        </div>
+      </aside>
+    </main>
+    <script src="../sg-ui.js"></script>
+  </body>
+</html>
