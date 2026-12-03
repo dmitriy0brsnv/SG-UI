@@ -1,0 +1,100 @@
+<!-- Paste this entire file into a T123 “HTML code” block in Tilda. -->
+<style>
+  .sg-check {
+    --sg-color-surface: #fff;
+    --sg-color-text: #141414;
+    --sg-check-muted: #6e6e73;
+    --sg-check-lilac: #dfd6ff;
+    --sg-check-yellow: #f6efb8;
+    font-family: Arial, sans-serif;
+  }
+
+  .sg-check__eyebrow { margin: 0 0 16px; color: var(--sg-check-muted); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .sg-check__hero { display: grid; grid-template-columns: 1fr; gap: 24px; padding-block: 56px; }
+  .sg-check__title { max-inline-size: 760px; margin: 0; font-size: clamp(48px, 8vw, 112px); line-height: .92; letter-spacing: -.075em; }
+  .sg-check__lead { max-inline-size: 530px; margin: 0; color: var(--sg-check-muted); font-size: 18px; line-height: 1.45; }
+  .sg-check__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .sg-check__button, .sg-check__link { display: inline-flex; align-items: center; justify-content: center; min-block-size: 52px; padding-inline: 20px; border-radius: 999px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .sg-check__button { border: 0; background: #111; color: #fff; }
+  .sg-check__link { border: 1px solid #d7d7d7; color: #111; }
+  .sg-check__card { display: flex; flex-direction: column; justify-content: space-between; min-block-size: 260px; padding: 28px; border-radius: var(--sg-radius-secondary); }
+  .sg-check__card--lilac { background: var(--sg-check-lilac); }
+  .sg-check__card--yellow { background: var(--sg-check-yellow); }
+  .sg-check__card p { max-inline-size: 280px; margin: 0; color: #343434; font-size: 16px; line-height: 1.4; }
+  .sg-check__number { font-size: 64px; font-weight: 700; letter-spacing: -.07em; }
+  .sg-check__band { min-block-size: 180px; padding: 28px; background: #181818; color: #fff; }
+  .sg-check__band h2 { max-inline-size: 540px; margin: 0; font-size: clamp(28px, 4vw, 52px); line-height: .98; letter-spacing: -.055em; }
+  .sg-check .sg-dock { background: #050505; transition: none; }
+  .sg-check .sg-dock[data-sg-dock-state="expanded"] { background: rgba(0, 0, 0, .28); }
+  .sg-check__dock-panel { display: flex; flex-direction: column; gap: 12px; padding: 12px; background: #050505; border-radius: 32px; color: #fff; box-shadow: 0 16px 60px rgba(0, 0, 0, .28); pointer-events: auto; }
+  .sg-check__dock-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sg-check__dock-label { padding-inline: 10px; font-size: 14px; font-weight: 700; }
+  .sg-check__dock-button { min-block-size: 48px; padding-inline: 18px; border: 0; border-radius: 999px; background: #fff; color: #050505; font: inherit; font-weight: 700; cursor: pointer; }
+  .sg-check__dock-button--quiet { background: #282828; color: #fff; }
+  .sg-check__dock-extra { display: none; gap: 10px; padding: 8px; }
+  .sg-check .sg-dock[data-sg-dock-state="expanded"] .sg-check__dock-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sg-check__dock-extra a { padding: 16px; border-radius: 18px; background: #202020; color: #fff; font-size: 14px; text-decoration: none; }
+  @media (min-width: 768px) { .sg-check__hero { padding-block: 96px; } .sg-check__card { min-block-size: 340px; } }
+</style>
+
+<main class="sg-ui sg-check" data-sg-page>
+  <div class="sg-page-shell">
+    <section class="sg-page-content" aria-label="Тестовая страница SG UI">
+      <div class="sg-content-area">
+        <div class="sg-grid">
+          <header class="sg-check__hero" data-sg-span="full">
+            <p class="sg-check__eyebrow">Shadow Genetics / UI check</p>
+            <h1 class="sg-check__title">Интерфейс, который освобождает пространство.</h1>
+            <p class="sg-check__lead">Тестовая страница проверяет центрированный контент, сетку, full-bleed блок и overlay-поведение Action Dock.</p>
+            <div class="sg-check__actions">
+              <button class="sg-check__button" type="button">Главное действие</button>
+              <a class="sg-check__link" href="#sg-check-more">Смотреть ниже</a>
+            </div>
+          </header>
+
+          <article class="sg-check__card sg-check__card--lilac" data-sg-span="half">
+            <p>Половина доступных колонок на каждом breakpoint. На телефоне карточка занимает весь контейнер.</p>
+            <span class="sg-check__number">01</span>
+          </article>
+          <article class="sg-check__card sg-check__card--yellow" data-sg-span="half">
+            <p>Карточка использует Secondary Radius — Base Radius минус Base Padding.</p>
+            <span class="sg-check__number">02</span>
+          </article>
+
+          <section id="sg-check-more" class="sg-check__band" data-sg-span="full" data-sg-bleed="mobile">
+            <h2>Этот блок выходит к краям только на мобильных устройствах.</h2>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sg-dock" data-sg-dock-state="collapsed" aria-label="Action Dock">
+      <div class="sg-check__dock-panel">
+        <div class="sg-check__dock-row">
+          <span class="sg-check__dock-label">Action Dock</span>
+          <button class="sg-check__dock-button sg-check__dock-button--quiet" type="button" data-sg-dock-toggle>Открыть</button>
+        </div>
+        <nav class="sg-check__dock-extra" aria-label="Действия">
+          <a href="#sg-check-more">Раздел</a>
+          <a href="#">Профиль</a>
+          <a href="#">Избранное</a>
+          <a href="#">Настройки</a>
+        </nav>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var dock = document.querySelector('[data-sg-page] .sg-dock');
+    var toggle = document.querySelector('[data-sg-page] [data-sg-dock-toggle]');
+    if (!dock || !toggle) return;
+
+    toggle.addEventListener('click', function () {
+      var expanded = dock.dataset.sgDockState === 'expanded';
+      dock.dataset.sgDockState = expanded ? 'collapsed' : 'expanded';
+      toggle.textContent = expanded ? 'Открыть' : 'Закрыть';
+    });
+  }());
+</script>

@@ -34,3 +34,5 @@ CSS- и JS-модулями, когда утвердим его сценарии
 Базовые правила SG UI зафиксированы в [спецификации Page Shell](docs/specs/page-shell.md).
 Готовая разметка находится в [шаблоне страницы](src/templates/page-shell.html),
 а опубликованный пример — на [странице библиотеки](https://dmitriy0brsnv.github.io/SG-UI/).
+
+Для быстрой проверки в Tilda используйте [инструкцию и тестовый embed](docs/integrations/tilda.md).
