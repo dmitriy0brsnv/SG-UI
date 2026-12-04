@@ -7,7 +7,7 @@
   /* Foundation */
   --sg-base-padding: 32px;
   --sg-dock-padding: 20px;
-  --sg-radius-base: 80px;
+  --sg-radius-base: 40px;
   --sg-radius-secondary: calc(var(--sg-radius-base) - var(--sg-base-padding));
 
   /* Grid */
