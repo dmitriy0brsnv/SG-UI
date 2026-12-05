@@ -1,0 +1,11 @@
+/* SG Action Dock controls. The shell geometry remains in sg-ui.css. */
+.sg-dock { --sg-dock-gap: 12px; --sg-dock-controls-gap: 12px; display: grid; place-items: center; padding-block-start: 0; transition: transform 280ms cubic-bezier(.2,.8,.2,1); }
+.sg-dock[data-sg-dock-state="expanded"] { padding-block-start: var(--sg-dock-padding); }
+.sg-dock__controls { display: flex; align-items: center; justify-content: center; gap: var(--sg-dock-controls-gap); max-block-size: 96px; overflow: hidden; opacity: 1; transition: max-block-size 220ms ease, opacity 140ms ease; }
+.sg-dock__back { inline-size: 0; min-inline-size: 0; padding-inline: 0; opacity: 0; overflow: hidden; transform: translateX(20px) scale(.85); pointer-events: none; transition: inline-size 220ms ease, opacity 180ms ease, transform 260ms cubic-bezier(.2,.8,.2,1); }
+.sg-dock[data-sg-can-go-back="true"] .sg-dock__back { inline-size: 84px; min-inline-size: 84px; opacity: 1; transform: none; pointer-events: auto; }
+.sg-dock__menu { transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease; }
+.sg-dock[data-sg-dock-state="expanded"] .sg-dock__controls { max-block-size: 0; opacity: 0; }
+.sg-dock__panel { display: flex; flex-wrap: wrap; gap: var(--sg-dock-padding); justify-content: center; max-block-size: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: max-block-size 280ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease; }
+.sg-dock[data-sg-dock-state="expanded"] .sg-dock__panel { max-block-size: 340px; opacity: 1; pointer-events: auto; }
+.sg-dock[data-sg-dock-state="hidden"] { transform: translateY(100%); pointer-events: none; }

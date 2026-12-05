@@ -9,7 +9,12 @@
 
 ```html
 <link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/sg-ui.css">
+<link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/components/button/button.css">
+<link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/components/dock/dock.css">
 <script defer src="https://dmitriy0brsnv.github.io/SG-UI/sg-ui.js"></script>
+<script defer src="https://dmitriy0brsnv.github.io/SG-UI/components/icons/icons.js"></script>
+<script defer src="https://dmitriy0brsnv.github.io/SG-UI/components/button/button.js"></script>
+<script defer src="https://dmitriy0brsnv.github.io/SG-UI/components/dock/dock.js"></script>
 ```
 
 Сохраните настройки.
@@ -30,6 +35,7 @@
 * На ширине до 767 px тёмная полоса растягивается от края до края.
 * С 768 px контент ограничен 540 px, с 992 px — 780 px, с 1440 px — 1200 px,
   с 1920 px — 1440 px.
-* В свёрнутом Dock можно нажимать ссылки страницы за его пределами.
-* Кнопка «Открыть» разворачивает Dock. Пока он открыт, его overlay блокирует
-  клики по странице; «Закрыть» возвращает обычное поведение.
+* Dock начинается с кнопкой «Меню» по центру; при открытии появляются три
+  action item.
+* Прокрутка контента скрывает Dock. Его высота вычитается из скролл-фрейма, а
+  не накладывается поверх контента.

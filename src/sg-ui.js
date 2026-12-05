@@ -8,7 +8,7 @@
     if (!shell || !dock) return;
 
     var update = function () {
-      shell.style.setProperty('--sg-dock-frame-height', dock.offsetHeight + 'px');
+      shell.style.setProperty('--sg-dock-frame-height', dock.dataset.sgDockState === 'hidden' ? '0px' : dock.offsetHeight + 'px');
     };
 
     update();

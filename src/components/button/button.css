@@ -1,0 +1,33 @@
+/* SG Button — roles, states, and icon/text slots. */
+.sg-button {
+  --sg-button-background: var(--sg-color-dynamic-space);
+  --sg-button-foreground: var(--sg-color-dynamic-space-contrast);
+  --sg-button-radius: 32px;
+  --sg-button-border: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sg-button-gap);
+  min-block-size: 84px;
+  padding: var(--sg-button-padding-y) var(--sg-button-padding-x);
+  border: 2px solid var(--sg-button-border);
+  border-radius: var(--sg-button-radius);
+  background: var(--sg-button-background);
+  color: var(--sg-button-foreground);
+  font: var(--sg-button-font);
+  letter-spacing: var(--sg-button-letter-spacing);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sg-button[data-sg-role="primary"] { --sg-button-radius: 999px; min-block-size: 80px; }
+.sg-button[data-sg-role="destructive"] { --sg-button-foreground: #e21818; }
+.sg-button[data-sg-role="destructive"]:active { --sg-button-background: #e21818; --sg-button-foreground: #fff; }
+.sg-button:hover:not(:disabled) { --sg-button-background: #1f1f1f; }
+.sg-button:active:not(:disabled) { --sg-button-background: linear-gradient(103deg, #ff5afa 9%, #ffbf00 60%, #b6ff40 99%); --sg-button-foreground: #121212; }
+.sg-button:focus-visible { --sg-button-border: #f8f8f8; outline: none; }
+.sg-button:disabled, .sg-button[aria-disabled="true"] { --sg-button-foreground: #474747; --sg-button-border: #474747; cursor: default; }
+.sg-button__icon { display: grid; flex: 0 0 var(--sg-button-icon-size); place-items: center; inline-size: var(--sg-button-icon-size); block-size: var(--sg-button-icon-size); }
+.sg-button__icon svg { inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sg-button__label[hidden], .sg-button__icon[hidden] { display: none; }

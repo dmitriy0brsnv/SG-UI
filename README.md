@@ -36,3 +36,4 @@ CSS- и JS-модулями, когда утвердим его сценарии
 а опубликованный пример — на [странице библиотеки](https://dmitriy0brsnv.github.io/SG-UI/).
 
 Для быстрой проверки в Tilda используйте [инструкцию и тестовый embed](docs/integrations/tilda.md).
+Правила [кнопок и Action Dock](docs/specs/buttons-and-dock.md) находятся в отдельной спецификации.

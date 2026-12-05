@@ -15,6 +15,16 @@
   --sg-grid-columns: 1;
   --sg-content-container-max: 100%;
   --sg-dock-frame-height: 96px;
+  --sg-color-dynamic-space-dark: #121212;
+  --sg-color-dynamic-space-light: #ffffff;
+  --sg-color-dynamic-space: var(--sg-color-dynamic-space-dark);
+  --sg-color-dynamic-space-contrast: #ffffff;
+  --sg-button-padding-x: 24px;
+  --sg-button-padding-y: 24px;
+  --sg-button-gap: 18px;
+  --sg-button-icon-size: 36px;
+  --sg-button-font: 500 36px/36px Inter, Arial, sans-serif;
+  --sg-button-letter-spacing: -0.02em;
 
   /* Color is provisional: it exists only to make the skeleton legible. */
   --sg-color-void: #09090b;
@@ -22,6 +32,11 @@
   --sg-color-text: #10110f;
   --sg-color-text-inverse: #f8f8f5;
   --sg-color-placeholder: #dce3d9;
+}
+
+.sg-ui[data-sg-theme="light"] {
+  --sg-color-dynamic-space: var(--sg-color-dynamic-space-light);
+  --sg-color-dynamic-space-contrast: #121212;
 }
 
 /* Bootstrap-aligned breakpoints; only the number of tracks changes here. */
@@ -93,6 +108,7 @@ body.sg-ui {
   background: var(--sg-color-surface);
   border-end-start-radius: var(--sg-radius-base);
   border-end-end-radius: var(--sg-radius-base);
+  transition: block-size 280ms cubic-bezier(.2, .8, .2, 1);
 }
 
 /* The blue area from the specification: the centred content container. */

@@ -24,15 +24,8 @@
   .sg-check__number { font-size: 64px; font-weight: 700; letter-spacing: -.07em; }
   .sg-check__band { min-block-size: 180px; padding: 28px; background: #181818; color: #fff; }
   .sg-check__band h2 { max-inline-size: 540px; margin: 0; font-size: clamp(28px, 4vw, 52px); line-height: .98; letter-spacing: -.055em; }
-  .sg-check .sg-dock { background: #050505; transition: none; }
-  .sg-check__dock-panel { display: flex; flex-direction: column; gap: 12px; padding: 12px; background: #050505; border-radius: 32px; color: #fff; box-shadow: 0 16px 60px rgba(0, 0, 0, .28); pointer-events: auto; }
-  .sg-check__dock-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .sg-check__dock-label { padding-inline: 10px; font-size: 14px; font-weight: 700; }
-  .sg-check__dock-button { min-block-size: 48px; padding-inline: 18px; border: 0; border-radius: 999px; background: #fff; color: #050505; font: inherit; font-weight: 700; cursor: pointer; }
-  .sg-check__dock-button--quiet { background: #282828; color: #fff; }
-  .sg-check__dock-extra { display: none; gap: 10px; padding: 8px; }
-  .sg-check .sg-dock[data-sg-dock-state="expanded"] .sg-check__dock-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sg-check__dock-extra a { padding: 16px; border-radius: 18px; background: #202020; color: #fff; font-size: 14px; text-decoration: none; }
+  .sg-check .sg-dock { --sg-color-dynamic-space: #121212; --sg-color-dynamic-space-contrast: #fff; background: #121212; }
+  .sg-check .sg-dock .sg-button { font-size: 16px; min-block-size: 64px; }
   @media (min-width: 768px) { .sg-check__hero { padding-block: 96px; } .sg-check__card { min-block-size: 340px; } }
 </style>
 
@@ -67,33 +60,20 @@
       </div>
     </section>
 
-    <aside class="sg-dock" data-sg-dock-state="collapsed" aria-label="Action Dock">
-      <div class="sg-check__dock-panel">
-        <div class="sg-check__dock-row">
-          <span class="sg-check__dock-label">Action Dock</span>
-          <button class="sg-check__dock-button sg-check__dock-button--quiet" type="button" data-sg-dock-toggle>Открыть</button>
-        </div>
-        <nav class="sg-check__dock-extra" aria-label="Действия">
-          <a href="#sg-check-more">Раздел</a>
-          <a href="#">Профиль</a>
-          <a href="#">Избранное</a>
-          <a href="#">Настройки</a>
-        </nav>
+    <aside class="sg-dock" data-sg-interactive="true" data-sg-dock-state="collapsed" data-sg-can-go-back="false" aria-label="Action Dock">
+      <div class="sg-dock__controls" aria-label="Навигация">
+        <button class="sg-button sg-dock__back" type="button" data-sg-role="action-item" data-sg-show-label="false" data-sg-show-icon="true" data-sg-icon="back" data-sg-dock-back aria-label="Назад"></button>
+        <button class="sg-button sg-dock__menu" type="button" data-sg-role="action-item" data-sg-show-label="true" data-sg-show-icon="true" data-sg-icon="menu" data-sg-dock-menu aria-expanded="false">Меню</button>
       </div>
+      <nav class="sg-dock__panel" aria-label="Разделы">
+        <button class="sg-button" type="button" data-sg-role="action-item" data-sg-show-icon="true" data-sg-icon="arrow" data-sg-dock-action>Профиль</button>
+        <button class="sg-button" type="button" data-sg-role="action-item" data-sg-show-icon="true" data-sg-icon="arrow" data-sg-dock-action>Коллекция</button>
+        <button class="sg-button" type="button" data-sg-role="destructive" data-sg-show-icon="true" data-sg-icon="arrow" data-sg-dock-action>Выйти</button>
+      </nav>
     </aside>
   </div>
 </main>
 
 <script>
-  (function () {
-    var dock = document.querySelector('[data-sg-page] .sg-dock');
-    var toggle = document.querySelector('[data-sg-page] [data-sg-dock-toggle]');
-    if (!dock || !toggle) return;
-
-    toggle.addEventListener('click', function () {
-      var expanded = dock.dataset.sgDockState === 'expanded';
-      dock.dataset.sgDockState = expanded ? 'collapsed' : 'expanded';
-      toggle.textContent = expanded ? 'Открыть' : 'Закрыть';
-    });
-  }());
+  /* Button and Dock behaviour are loaded from the SG UI library in the page HEAD. */
 </script>
