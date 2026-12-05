@@ -2,6 +2,8 @@
  * Page-shell rules are deliberately scoped to .sg-ui so a Tilda page is not
  * globally reset merely by loading the library.
  */
+@import url("./components/button/button.css");
+@import url("./components/dock/dock.css");
 
 :root {
   /* Foundation */
@@ -167,15 +169,12 @@ body.sg-ui {
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--sg-dock-padding);
+  display: grid;
+  place-items: center;
+  gap: 0;
   padding-inline: var(--sg-base-padding);
   padding-block-end: calc(var(--sg-dock-padding) + env(safe-area-inset-bottom));
   background: var(--sg-color-void);
-  border-end-start-radius: var(--sg-radius-base);
-  border-end-end-radius: var(--sg-radius-base);
   overflow: clip;
 }
 

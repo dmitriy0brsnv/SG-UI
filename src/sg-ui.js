@@ -1,6 +1,19 @@
 /* Shadow Genetics UI — public behaviour entry point. */
 (function () {
   var SGUI = window.SGUI = window.SGUI || {};
+  var source = document.currentScript && document.currentScript.src;
+  var base = source ? source.replace(/sg-ui\.js(?:\?.*)?$/, '') : '';
+
+  SGUI.loadComponent = function (path) {
+    return new Promise(function (resolve) {
+      if (!base) return resolve();
+      var script = document.createElement('script');
+      script.src = base + path;
+      script.onload = resolve;
+      script.onerror = resolve;
+      document.head.appendChild(script);
+    });
+  };
 
   SGUI.syncDockFrame = function (page) {
     var shell = page.querySelector('.sg-page-shell');
@@ -28,4 +41,8 @@
   } else {
     initialise();
   }
+
+  SGUI.loadComponent('components/icons/icons.js')
+    .then(function () { return SGUI.loadComponent('components/button/button.js'); })
+    .then(function () { return SGUI.loadComponent('components/dock/dock.js'); });
 }());

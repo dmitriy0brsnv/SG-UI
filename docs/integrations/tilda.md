@@ -9,13 +9,11 @@
 
 ```html
 <link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/sg-ui.css">
-<link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/components/button/button.css">
-<link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/components/dock/dock.css">
 <script defer src="https://dmitriy0brsnv.github.io/SG-UI/sg-ui.js"></script>
-<script defer src="https://dmitriy0brsnv.github.io/SG-UI/components/icons/icons.js"></script>
-<script defer src="https://dmitriy0brsnv.github.io/SG-UI/components/button/button.js"></script>
-<script defer src="https://dmitriy0brsnv.github.io/SG-UI/components/dock/dock.js"></script>
 ```
+
+`sg-ui.css` автоматически подключает CSS компонентов, а `sg-ui.js` — их
+поведение. В Tilda нужны только эти две ссылки.
 
 Сохраните настройки.
 
