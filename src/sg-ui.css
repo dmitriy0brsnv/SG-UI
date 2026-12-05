@@ -104,14 +104,32 @@ body.sg-ui {
   z-index: 1;
   block-size: calc(100% - var(--sg-dock-frame-height));
   min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--sg-base-padding);
+  overflow: hidden;
   background: var(--sg-color-surface);
   border-end-start-radius: var(--sg-radius-base);
   border-end-end-radius: var(--sg-radius-base);
   transition: block-size 280ms cubic-bezier(.2, .8, .2, 1);
 }
+
+/* The viewer scrolls; persistent navigation controls are a sibling above it. */
+.sg-content-scroll {
+  block-size: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sg-base-padding);
+}
+
+.sg-dock-trigger {
+  position: absolute;
+  inset-inline: var(--sg-base-padding);
+  inset-block-end: var(--sg-base-padding);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sg-dock-trigger > * { pointer-events: auto; }
 
 /* The blue area from the specification: the centred content container. */
 .sg-content-area {

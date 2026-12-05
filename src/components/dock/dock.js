@@ -9,9 +9,9 @@
       if (dock.dataset.sgReady) return;
       dock.dataset.sgReady = 'true';
       var page = dock.closest('[data-sg-page]');
-      var content = page.querySelector('.sg-page-content');
-      var menu = dock.querySelector('[data-sg-dock-menu]');
-      var back = dock.querySelector('[data-sg-dock-back]');
+      var content = page.querySelector('.sg-content-scroll') || page.querySelector('.sg-page-content');
+      var menu = page.querySelector('[data-sg-dock-menu]');
+      var back = page.querySelector('[data-sg-dock-back]');
       var actions = Array.from(dock.querySelectorAll('[data-sg-dock-action]'));
       sync(dock);
 

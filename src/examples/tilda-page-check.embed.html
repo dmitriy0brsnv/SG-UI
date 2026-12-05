@@ -32,8 +32,9 @@
 <main class="sg-ui sg-check" data-sg-page>
   <div class="sg-page-shell">
     <section class="sg-page-content" aria-label="Тестовая страница SG UI">
-      <div class="sg-content-area">
-        <div class="sg-grid">
+      <div class="sg-content-scroll">
+        <div class="sg-content-area">
+          <div class="sg-grid">
           <header class="sg-check__hero" data-sg-span="full">
             <p class="sg-check__eyebrow">Shadow Genetics / UI check</p>
             <h1 class="sg-check__title">Интерфейс, который освобождает пространство.</h1>
@@ -56,15 +57,18 @@
           <section id="sg-check-more" class="sg-check__band" data-sg-span="full" data-sg-bleed="mobile">
             <h2>Этот блок выходит к краям только на мобильных устройствах.</h2>
           </section>
+          </div>
+        </div>
+      </div>
+      <div class="sg-dock-trigger" aria-label="Навигация">
+        <div class="sg-dock__controls">
+          <button class="sg-button sg-dock__back" type="button" data-sg-role="action-item" data-sg-show-label="false" data-sg-show-icon="true" data-sg-icon="back" data-sg-dock-back aria-label="Назад"></button>
+          <button class="sg-button sg-dock__menu" type="button" data-sg-role="action-item" data-sg-show-label="true" data-sg-show-icon="true" data-sg-icon="menu" data-sg-dock-menu aria-expanded="false">Меню</button>
         </div>
       </div>
     </section>
 
     <aside class="sg-dock" data-sg-interactive="true" data-sg-dock-state="collapsed" data-sg-can-go-back="false" aria-label="Action Dock">
-      <div class="sg-dock__controls" aria-label="Навигация">
-        <button class="sg-button sg-dock__back" type="button" data-sg-role="action-item" data-sg-show-label="false" data-sg-show-icon="true" data-sg-icon="back" data-sg-dock-back aria-label="Назад"></button>
-        <button class="sg-button sg-dock__menu" type="button" data-sg-role="action-item" data-sg-show-label="true" data-sg-show-icon="true" data-sg-icon="menu" data-sg-dock-menu aria-expanded="false">Меню</button>
-      </div>
       <nav class="sg-dock__panel" aria-label="Разделы">
         <button class="sg-button" type="button" data-sg-role="action-item" data-sg-show-icon="true" data-sg-icon="arrow" data-sg-dock-action>Профиль</button>
         <button class="sg-button" type="button" data-sg-role="action-item" data-sg-show-icon="true" data-sg-icon="arrow" data-sg-dock-action>Коллекция</button>
