@@ -21,11 +21,11 @@
   --sg-color-dynamic-space-light: #ffffff;
   --sg-color-dynamic-space: var(--sg-color-dynamic-space-dark);
   --sg-color-dynamic-space-contrast: #ffffff;
-  --sg-button-padding-x: 24px;
-  --sg-button-padding-y: 24px;
+  --sg-button-padding-x: 18px;
+  --sg-button-padding-y: 18px;
   --sg-button-gap: 18px;
-  --sg-button-icon-size: 36px;
-  --sg-button-font: 500 36px/36px Inter, Arial, sans-serif;
+  --sg-button-icon-size: 18px;
+  --sg-button-font: 500 18px/18px Inter, Arial, sans-serif;
   --sg-button-letter-spacing: -0.02em;
 
   /* Color is provisional: it exists only to make the skeleton legible. */
@@ -114,6 +114,8 @@ body.sg-ui {
 /* The viewer scrolls; persistent navigation controls are a sibling above it. */
 .sg-content-scroll {
   block-size: 100%;
+  min-block-size: 0;
+  -webkit-overflow-scrolling: touch;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--sg-base-padding);
