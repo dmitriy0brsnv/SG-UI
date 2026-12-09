@@ -10,6 +10,7 @@
 .sg-dock__menu { transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease; }
 .sg-dock[data-sg-dock-state="expanded"] .sg-dock__controls { max-block-size: 0; opacity: 0; }
 .sg-dock__panel { display: flex; flex-wrap: wrap; gap: var(--sg-dock-padding); justify-content: center; block-size: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: block-size var(--sg-motion-duration) var(--sg-motion-easing), opacity var(--sg-motion-duration) var(--sg-motion-easing); }
+.sg-dock__panel > * { flex-shrink: 0; }
 .sg-dock[data-sg-dock-state="expanded"] .sg-dock__panel { block-size: var(--sg-panel-height, 0px); opacity: 1; pointer-events: auto; }
 .sg-dock[data-sg-dock-state="hidden"] { transform: translateY(100%); pointer-events: none; }
 @media (max-width: 991px) {

@@ -1,7 +1,20 @@
 (function () {
   document.querySelectorAll('[data-sg-home]').forEach(function (home) {
     var news=home.querySelector('.sg-news'), toggle=home.querySelector('[data-news-toggle]'), list=home.querySelector('.sg-news__list');
-    function close(){ list.hidden=true; toggle.setAttribute('aria-expanded','false'); toggle.innerHTML='<span class="sg-news__thumb"></span>Что нового?'; }
+    function close(){
+      list.hidden=true;
+      toggle.setAttribute('aria-expanded','false');
+      toggle.textContent='';
+      var count=list.querySelectorAll('.sg-news__item').length;
+      var thumbs=document.createElement('span');
+      thumbs.className='sg-news__thumbs';
+      thumbs.setAttribute('aria-hidden','true');
+      for(var i=0;i<Math.min(count,3);i++){var thumb=document.createElement('span');thumb.className='sg-news__thumb';thumbs.appendChild(thumb);}
+      if(count>3){var more=document.createElement('span');more.className='sg-news__more';more.textContent='+'+(count-3);thumbs.appendChild(more);}
+      toggle.appendChild(thumbs);
+      toggle.appendChild(document.createTextNode('Что нового?'));
+    }
+    close();
     toggle.addEventListener('click',function(){ if(!list.hidden){close();return;} list.hidden=false; toggle.setAttribute('aria-expanded','true'); toggle.textContent='Закрыть'; });
     document.addEventListener('pointerdown',function(e){if(!news.contains(e.target))close();});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});

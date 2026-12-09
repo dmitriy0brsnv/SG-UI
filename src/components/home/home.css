@@ -12,6 +12,9 @@
 .sg-news__item:hover .sg-news__meta { color:#474747; }.sg-news__item:active .sg-news__meta { color:#2f2f2f; }
 .sg-news__toggle:focus-visible,.sg-news__item:focus-visible { outline:2px solid white; outline-offset:2px; }
 .sg-news__thumb { display:block; flex:none; width:28px; height:30px; background:#c4c4c4; border-radius:16px; }
+.sg-news__thumbs { display:flex; align-items:center; }
+.sg-news__thumbs .sg-news__thumb + .sg-news__thumb { margin-left:-16px; }
+.sg-news__more { margin-left:4px; }
 .sg-news__list { display:grid; gap:16px; width:min(355px,calc(100vw - 64px)); }
 .sg-news__list[hidden] { display:none; }
 .sg-news__item { display:flex; gap:16px; align-items:center; text-decoration:none; min-width:0; }
@@ -25,6 +28,6 @@
 .sg-cookie.is-closing { opacity:0; transform:translateY(24px); pointer-events:none; }
 .sg-cookie[hidden] { display:none; }
 .sg-cookie-blocking .sg-content-scroll { position:relative; z-index:3; }
-@media(max-width:991px) { .sg-cookie { right:auto; left:50%; transform:translateX(-50%); width:min(320px,calc(100% - 64px)); } .sg-cookie.is-closing { transform:translate(-50%,24px); } .sg-page-content:has(.sg-cookie:not([hidden]):not(.is-closing)) .sg-dock-trigger { opacity:0; pointer-events:none; } .sg-news__list { position:absolute; top:88px; right:calc(50% - (100vw - 64px)/2); width:min(320px,calc(100vw - 64px)); } .sg-news__item .sg-news__thumb { width:56px; height:60px; } }
+@media(max-width:991px) { .sg-cookie { right:auto; left:50%; transform:translateX(-50%); width:min(320px,calc(100% - 64px)); } .sg-cookie.is-closing { transform:translate(-50%,24px); } .sg-page-content:has(.sg-cookie:not([hidden]):not(.is-closing)) .sg-dock-trigger { opacity:0; pointer-events:none; } .sg-news { left:0; right:0; padding-inline:var(--sg-base-padding); } .sg-news__list { position:static; align-self:center; width:min(320px,100%); } .sg-news__item .sg-news__thumb { width:56px; height:60px; } }
 @media(max-width:575px) { .sg-home__title { width:calc(100% - 64px); } .sg-cookie { width:calc(100% - 64px); } }
 @media(prefers-reduced-motion:reduce) { .sg-cookie { transition:none; } }

@@ -21,11 +21,13 @@
   cursor: pointer;
 }
 
-.sg-button[data-sg-role="primary"] { --sg-button-radius: 999px; }
+.sg-button[data-sg-role="primary"] { --sg-button-radius: 999px; border:4px solid transparent; background:linear-gradient(var(--sg-color-dynamic-space),var(--sg-color-dynamic-space)) padding-box,linear-gradient(95deg,#ff5afa 9%,#ffbf00 60%,#b6ff40 99%) border-box; text-decoration:none; }
+.sg-button[data-sg-role="primary"]:hover { background:linear-gradient(#1f1f1f,#1f1f1f) padding-box,linear-gradient(95deg,#b6ff40 9%,#ffbf00 60%,#ff5afa 99%) border-box; }
+.sg-button[data-sg-role="primary"]:focus-visible { background:linear-gradient(#1f1f1f,#1f1f1f) padding-box,linear-gradient(#f8f8f8,#f8f8f8) border-box; }
 .sg-button[data-sg-role="destructive"] { --sg-button-foreground: #e21818; }
 .sg-button[data-sg-role="destructive"]:active { --sg-button-background: #e21818; --sg-button-foreground: #fff; }
 .sg-button:hover:not(:disabled) { --sg-button-background: #1f1f1f; }
-.sg-button[data-sg-role="primary"]:active:not(:disabled) { --sg-button-background: linear-gradient(103deg, #ff5afa 9%, #ffbf00 60%, #b6ff40 99%); --sg-button-foreground: #121212; }
+.sg-button[data-sg-role="primary"]:active:not(:disabled) { background:linear-gradient(95deg,#ff5afa 9%,#ffbf00 60%,#b6ff40 99%); --sg-button-foreground: #121212; }
 .sg-button:focus-visible { --sg-button-border: #f8f8f8; outline: none; }
 .sg-button:disabled, .sg-button[aria-disabled="true"] { --sg-button-foreground: #474747; --sg-button-border: #474747; cursor: default; }
 .sg-button__icon { display: grid; flex: 0 0 var(--sg-button-icon-size); place-items: center; inline-size: var(--sg-button-icon-size); block-size: var(--sg-button-icon-size); }
