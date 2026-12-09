@@ -1,7 +1,7 @@
 (function () {
   var SGUI = window.SGUI = window.SGUI || {};
   var frame = function (dock) { return dock.closest('[data-sg-page]').querySelector('.sg-page-shell'); };
-  var sync = function (dock) { var shell = frame(dock); shell.style.setProperty('--sg-dock-frame-height', dock.dataset.sgDockState === 'hidden' ? '0px' : dock.offsetHeight + 'px'); };
+  var sync = function (dock) { var shell = frame(dock); shell.style.setProperty('--sg-dock-frame-height', dock.offsetHeight + 'px'); };
   var setState = function (dock, state) {
     dock.dataset.sgDockState = state;
     var panel = dock.querySelector('.sg-dock__panel');
@@ -32,7 +32,7 @@
         if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { event.preventDefault(); actions[(index + 1 + actions.length) % actions.length].focus(); }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); actions[(index - 1 + actions.length) % actions.length].focus(); }
       });
-      actions.forEach(function (action) { action.addEventListener('click', function () { dock.dataset.sgCanGoBack = 'true'; setState(dock, 'collapsed'); }); });
+      actions.forEach(function (action) { action.addEventListener('click', function () { setState(dock, 'collapsed'); }); });
     });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { SGUI.initialiseDock(); });

@@ -1,0 +1,39 @@
+<!-- Вставить целиком в T123. SG UI подключается в HEAD страницы. -->
+<link rel="stylesheet" href="https://dmitriy0brsnv.github.io/SG-UI/components/home/home.css">
+<div class="sg-ui" data-sg-page>
+  <main class="sg-page-shell">
+    <section class="sg-page-content" aria-label="Главная">
+      <div class="sg-content-scroll" style="padding:0">
+        <div class="sg-home" data-sg-home>
+          <div class="sg-home__hero">
+            <video class="sg-home__video" autoplay muted loop playsinline aria-hidden="true"><source src="https://dmitriy0brsnv.github.io/SG-UI/assets/background.mp4" type="video/mp4"></video>
+            <img class="sg-home__logo" src="https://dmitriy0brsnv.github.io/SG-UI/assets/logo.svg" alt="Dima Design">
+            <img class="sg-home__title" src="https://dmitriy0brsnv.github.io/SG-UI/assets/hero-title.png" alt="Дизайн дизайнерский">
+            <section class="sg-news" aria-label="Новости">
+              <button class="sg-news__toggle" type="button" data-news-toggle aria-expanded="false"><span class="sg-news__thumb"></span>Что нового?</button>
+              <div class="sg-news__list" hidden>
+                <a class="sg-news__item" href="#news-1"><span class="sg-news__thumb"></span><span class="sg-news__copy"><span class="sg-news__meta">Кейс</span><span class="sg-news__headline">Дизайн сайта для шмоток</span><span class="sg-news__meta">18 ноября</span></span></a>
+                <a class="sg-news__item" href="#news-2"><span class="sg-news__thumb"></span><span class="sg-news__copy"><span class="sg-news__meta">Кейс</span><span class="sg-news__headline">Дизайн сайта для шмоток</span><span class="sg-news__meta">18 ноября</span></span></a>
+                <a class="sg-news__item" href="#news-3"><span class="sg-news__thumb"></span><span class="sg-news__copy"><span class="sg-news__meta">Кейс</span><span class="sg-news__headline">Дизайн сайта для шмоток</span><span class="sg-news__meta">18 ноября</span></span></a>
+              </div>
+            </section>
+            <aside class="sg-cookie" aria-label="Уведомление о cookie"><p>Сайт использует куки-файлы</p><button type="button">Ок</button></aside>
+          </div>
+        </div>
+      </div>
+      <div class="sg-dock-trigger"><div class="sg-dock__controls">
+        <button class="sg-button sg-dock__back" type="button" data-sg-show-label="false" data-sg-show-icon="true" data-sg-icon="back" data-sg-dock-back aria-label="Назад"></button>
+        <button class="sg-button sg-dock__menu" type="button" data-sg-show-icon="true" data-sg-icon="menu" data-sg-dock-menu aria-expanded="false">Меню</button>
+      </div></div>
+    </section>
+    <aside class="sg-dock" data-sg-interactive="true" data-sg-dock-state="collapsed" data-sg-can-go-back="false" aria-label="Action Dock">
+      <nav class="sg-dock__panel" aria-label="Разделы">
+        <a class="sg-button" data-sg-dock-action href="/">Главная</a>
+        <a class="sg-button" data-sg-dock-action href="#designed">Задизайнено</a>
+        <a class="sg-button" data-sg-dock-action href="#sg-ui">SG UI</a>
+        <a class="sg-button" data-sg-role="primary" data-sg-dock-action href="#contact">Заказать дизайн</a>
+      </nav>
+    </aside>
+  </main>
+</div>
+<script defer src="https://dmitriy0brsnv.github.io/SG-UI/components/home/home.js"></script>

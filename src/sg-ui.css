@@ -17,7 +17,7 @@
   --sg-grid-columns: 1;
   --sg-content-container-max: 100%;
   --sg-dock-frame-height: 96px;
-  --sg-color-dynamic-space-dark: #121212;
+  --sg-color-dynamic-space-dark: #000000;
   --sg-color-dynamic-space-light: #ffffff;
   --sg-color-dynamic-space: var(--sg-color-dynamic-space-dark);
   --sg-color-dynamic-space-contrast: #ffffff;
@@ -29,7 +29,7 @@
   --sg-button-letter-spacing: -0.02em;
 
   /* Color is provisional: it exists only to make the skeleton legible. */
-  --sg-color-void: #09090b;
+  --sg-color-void: #000000;
   --sg-color-surface: #e9eee7;
   --sg-color-text: #10110f;
   --sg-color-text-inverse: #f8f8f5;

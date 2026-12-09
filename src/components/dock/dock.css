@@ -12,3 +12,8 @@
 .sg-dock__panel { display: flex; flex-wrap: wrap; gap: var(--sg-dock-padding); justify-content: center; max-block-size: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: max-block-size 280ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease; }
 .sg-dock[data-sg-dock-state="expanded"] .sg-dock__panel { max-block-size: 340px; opacity: 1; pointer-events: auto; }
 .sg-dock[data-sg-dock-state="hidden"] { transform: translateY(100%); pointer-events: none; }
+@media (max-width: 991px) {
+  .sg-dock__panel { flex-direction: column; width: min(100%, 320px); }
+  .sg-dock__panel .sg-button { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 575px) { .sg-dock__panel { width: 100%; } }
