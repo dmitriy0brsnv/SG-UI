@@ -17,6 +17,8 @@
   --sg-grid-columns: 1;
   --sg-content-container-max: 100%;
   --sg-dock-frame-height: 96px;
+  --sg-motion-duration: 300ms;
+  --sg-motion-easing: cubic-bezier(.22,1,.36,1);
   --sg-color-dynamic-space-dark: #000000;
   --sg-color-dynamic-space-light: #ffffff;
   --sg-color-dynamic-space: var(--sg-color-dynamic-space-dark);
@@ -108,7 +110,7 @@ body.sg-ui {
   background: var(--sg-color-surface);
   border-end-start-radius: var(--sg-radius-base);
   border-end-end-radius: var(--sg-radius-base);
-  transition: block-size 280ms cubic-bezier(.2, .8, .2, 1);
+  transition: block-size var(--sg-motion-duration) var(--sg-motion-easing);
 }
 
 /* The viewer scrolls; persistent navigation controls are a sibling above it. */
@@ -213,6 +215,10 @@ body.sg-ui {
 
 .sg-dock__slot[data-sg-align="center"] { align-self: center; }
 .sg-dock__slot[data-sg-align="end"] { align-self: end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-ui { --sg-motion-duration: 0ms; }
+}
 
 /* Fast mode lives inside the content surface: Base Padding only, no Dock Padding. */
 .sg-fast-action {

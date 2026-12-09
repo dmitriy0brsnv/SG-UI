@@ -26,7 +26,7 @@
 
     update();
 
-    if (window.ResizeObserver) {
+    if (window.ResizeObserver && dock.dataset.sgInteractive !== 'true') {
       var observer = new ResizeObserver(update);
       observer.observe(dock);
     }

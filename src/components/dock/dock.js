@@ -3,12 +3,15 @@
   var frame = function (dock) { return dock.closest('[data-sg-page]').querySelector('.sg-page-shell'); };
   var sync = function (dock) { var shell = frame(dock); shell.style.setProperty('--sg-dock-frame-height', dock.offsetHeight + 'px'); };
   var setState = function (dock, state) {
-    dock.dataset.sgDockState = state;
     var panel = dock.querySelector('.sg-dock__panel');
     var menu = dock.closest('[data-sg-page]').querySelector('[data-sg-dock-menu]');
+    var shell = frame(dock);
+    if (panel && state === 'expanded') dock.style.setProperty('--sg-panel-height', panel.scrollHeight + 'px');
+    var height = state === 'expanded' && panel ? panel.scrollHeight + 2 * parseFloat(getComputedStyle(dock).getPropertyValue('--sg-dock-padding')) + parseFloat(getComputedStyle(dock).paddingBottom) - parseFloat(getComputedStyle(dock).getPropertyValue('--sg-dock-padding')) : parseFloat(getComputedStyle(dock).paddingBottom);
+    shell.style.setProperty('--sg-dock-frame-height', height + 'px');
+    dock.dataset.sgDockState = state;
     if (panel) panel.inert = state !== 'expanded';
     if (menu) menu.setAttribute('aria-expanded', String(state === 'expanded'));
-    sync(dock);
   };
 
   SGUI.initialiseDock = function (scope) {
@@ -21,6 +24,7 @@
       var back = page.querySelector('[data-sg-dock-back]');
       var actions = Array.from(dock.querySelectorAll('[data-sg-dock-action]'));
       setState(dock, 'collapsed');
+      window.addEventListener('resize', function () { setState(dock, dock.dataset.sgDockState); });
 
       menu.addEventListener('click', function () { setState(dock, dock.dataset.sgDockState === 'expanded' ? 'collapsed' : 'expanded'); menu.setAttribute('aria-expanded', dock.dataset.sgDockState === 'expanded'); });
       back.addEventListener('click', function () { if (history.length > 1) history.back(); dock.dataset.sgCanGoBack = 'false'; });
