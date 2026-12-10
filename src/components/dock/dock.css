@@ -14,7 +14,7 @@
 .sg-dock[data-sg-dock-state="expanded"] .sg-dock__panel { block-size: var(--sg-panel-height, 0px); opacity: 1; pointer-events: auto; }
 .sg-dock[data-sg-dock-state="hidden"] { transform: translateY(100%); pointer-events: none; }
 @media (max-width: 991px) {
-  .sg-dock__panel { flex-direction: column; width: min(100%, 320px); }
+  .sg-dock__panel { flex-direction: column; justify-content: flex-start; width: min(100%, 320px); }
   .sg-dock__panel .sg-button { width: 100%; justify-content: flex-start; }
 }
 @media (max-width: 575px) { .sg-dock__panel { width: 100%; } }

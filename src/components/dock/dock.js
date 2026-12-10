@@ -6,8 +6,20 @@
     var panel = dock.querySelector('.sg-dock__panel');
     var menu = dock.closest('[data-sg-page]').querySelector('[data-sg-dock-menu]');
     var shell = frame(dock);
-    if (panel && state === 'expanded') dock.style.setProperty('--sg-panel-height', panel.scrollHeight + 'px');
-    var height = state === 'expanded' && panel ? panel.scrollHeight + 2 * parseFloat(getComputedStyle(dock).getPropertyValue('--sg-dock-padding')) + parseFloat(getComputedStyle(dock).paddingBottom) - parseFloat(getComputedStyle(dock).getPropertyValue('--sg-dock-padding')) : parseFloat(getComputedStyle(dock).paddingBottom);
+    var dockStyle = getComputedStyle(dock);
+    var paddingBottom = parseFloat(dockStyle.paddingBottom) || 0;
+    var panelHeight = 0;
+    if (panel && state === 'expanded') {
+      var panelStyle = getComputedStyle(panel);
+      if (panelStyle.flexDirection === 'column') {
+        var items = Array.from(panel.children).filter(function (item) { return getComputedStyle(item).display !== 'none'; });
+        panelHeight = items.reduce(function (total, item) { return total + item.getBoundingClientRect().height; }, 0) + Math.max(0, items.length - 1) * (parseFloat(panelStyle.rowGap) || 0);
+      } else {
+        panelHeight = panel.scrollHeight;
+      }
+      dock.style.setProperty('--sg-panel-height', panelHeight + 'px');
+    }
+    var height = state === 'expanded' && panel ? panelHeight + (parseFloat(dockStyle.getPropertyValue('--sg-dock-padding')) || 0) + paddingBottom : paddingBottom;
     shell.style.setProperty('--sg-dock-frame-height', height + 'px');
     dock.dataset.sgDockState = state;
     if (panel) panel.inert = state !== 'expanded';
