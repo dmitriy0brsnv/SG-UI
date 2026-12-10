@@ -44,5 +44,6 @@
 
   SGUI.loadComponent('components/icons/icons.js')
     .then(function () { return SGUI.loadComponent('components/button/button.js'); })
-    .then(function () { return SGUI.loadComponent('components/dock/dock.js'); });
+    .then(function () { return SGUI.loadComponent('components/dock/dock.js'); })
+    .then(function () { return SGUI.loadComponent('components/cases/cases.js'); });
 }());

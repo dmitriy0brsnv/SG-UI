@@ -39,7 +39,7 @@
       window.addEventListener('resize', function () { setState(dock, dock.dataset.sgDockState); });
 
       menu.addEventListener('click', function () { setState(dock, dock.dataset.sgDockState === 'expanded' ? 'collapsed' : 'expanded'); menu.setAttribute('aria-expanded', dock.dataset.sgDockState === 'expanded'); });
-      back.addEventListener('click', function () { if (history.length > 1) history.back(); dock.dataset.sgCanGoBack = 'false'; });
+      back.addEventListener('click', function () { if (page.dispatchEvent(new CustomEvent('sg:back', {bubbles:true,cancelable:true}))) { if (history.length > 1) history.back(); dock.dataset.sgCanGoBack = 'false'; } });
       content.addEventListener('scroll', function () { if (dock.dataset.sgDockState === 'expanded') setState(dock, 'collapsed'); }, { passive: true });
       document.addEventListener('pointerdown', function (event) { if (dock.dataset.sgDockState === 'expanded' && !dock.contains(event.target) && !menu.contains(event.target)) setState(dock, 'collapsed'); });
       document.addEventListener('keydown', function (event) {
