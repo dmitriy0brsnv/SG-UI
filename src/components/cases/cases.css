@@ -1,5 +1,5 @@
 .sg-cases { padding:var(--sg-base-padding); background:#000; color:#fff; }
-.sg-cases__heading { display:block; max-width:min(100%,900px); margin:0 auto 24px; text-align:center; }
+.sg-cases__heading { display:block; max-width:min(100%,500px); margin:0 auto 24px; text-align:center; }
 .sg-cases__heading img { display:block; width:100%; height:auto; }
 .sg-cases__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
 .sg-case { position:relative; aspect-ratio:614 / 705; overflow:hidden; background:#1f1f1f; cursor:pointer; color:#fff; transition:background var(--sg-motion-duration) var(--sg-motion-easing),border-radius var(--sg-motion-duration) var(--sg-motion-easing); }

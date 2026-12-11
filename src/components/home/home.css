@@ -1,5 +1,6 @@
-.sg-home { position:relative; min-height:100%; background:#222; color:#fff; font-family:Inter,Arial,sans-serif; }
-.sg-home__hero { position:relative; height:calc(100dvh - 20px); overflow:hidden; }
+.sg-home { position:relative; min-height:100%; background:#000; color:#fff; font-family:Inter,Arial,sans-serif; }
+.sg-page-content:has(.sg-home) { background:#000; }
+.sg-home__hero { position:relative; height:calc(100dvh - 20px); overflow:hidden; border-end-start-radius:var(--sg-radius-base); border-end-end-radius:var(--sg-radius-base); }
 .sg-home__video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
 .sg-home__logo { position:absolute; top:var(--sg-base-padding); left:var(--sg-base-padding); width:clamp(100px,10vw,192px); height:auto; }
 .sg-home__title { position:absolute; left:var(--sg-base-padding); top:50%; transform:translateY(-50%); width:min(48%,920px); height:auto; }
