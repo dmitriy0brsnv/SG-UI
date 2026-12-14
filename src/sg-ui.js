@@ -3,6 +3,7 @@
   var SGUI = window.SGUI = window.SGUI || {};
   var source = document.currentScript && document.currentScript.src;
   var base = source ? source.replace(/sg-ui\.js(?:\?.*)?$/, '') : '';
+  SGUI.assetBase = base;
 
   SGUI.loadComponent = function (path) {
     return new Promise(function (resolve) {
@@ -45,5 +46,6 @@
   SGUI.loadComponent('components/icons/icons.js')
     .then(function () { return SGUI.loadComponent('components/button/button.js'); })
     .then(function () { return SGUI.loadComponent('components/dock/dock.js'); })
+    .then(function () { return SGUI.loadComponent('components/case-content/case-content.js'); })
     .then(function () { return SGUI.loadComponent('components/cases/cases.js'); });
 }());

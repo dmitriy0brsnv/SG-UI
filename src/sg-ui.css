@@ -5,6 +5,7 @@
 @import url("./components/button/button.css");
 @import url("./components/dock/dock.css");
 @import url("./components/cases/cases.css");
+@import url("./components/case-content/case-content.css");
 
 :root {
   /* Foundation */
