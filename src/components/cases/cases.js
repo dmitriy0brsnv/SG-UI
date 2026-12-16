@@ -10,7 +10,7 @@
       var start=card.querySelector('.sg-case__visual').getBoundingClientRect();
       var flight=document.createElement('div'); flight.className='sg-case-flight';
       Object.assign(flight.style,{left:start.left+'px',top:start.top+'px',width:start.width+'px',height:start.height+'px'});
-      document.body.appendChild(flight); view.hidden=false; thumb.style.visibility='hidden';
+      document.body.appendChild(flight); view.hidden=false; page.dispatchEvent(new Event('sg:case-visibility')); thumb.style.visibility='hidden';
       if(card._caseData && window.SGUI.renderCase){ window.SGUI.renderCase(card._caseData,view); view.scrollTop=0; }
       var target=view.querySelector('.sg-case-content__cover') || view.querySelector('h1') || thumb;
       if(target.tagName==='IMG'){
@@ -24,7 +24,7 @@
       animation.finished.catch(function(){}).then(function(){flight.remove();thumb.style.visibility='';busy=false;});
       dock.dataset.sgCanGoBack='true';
     }
-    page.addEventListener('sg:back',function(event){if(!active)return;event.preventDefault();active=false;busy=false;view.hidden=true;dock.dataset.sgCanGoBack='false';if(lastFocus && lastFocus.focus)lastFocus.focus({preventScroll:true});});
+    page.addEventListener('sg:back',function(event){if(!active)return;event.preventDefault();active=false;busy=false;view.hidden=true;page.dispatchEvent(new Event('sg:case-visibility'));dock.dataset.sgCanGoBack='false';if(lastFocus && lastFocus.focus)lastFocus.focus({preventScroll:true});});
     function bindCard(card) {
       var hit=card.querySelector('.sg-case__hit');
       var open=card.querySelector('.sg-case__open');
