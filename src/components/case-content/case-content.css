@@ -12,3 +12,6 @@
 .sg-case-content__reveal.is-visible { opacity:1; transform:none; }
 @media(max-width:991px) { .sg-case-content { padding-top:20px; } .sg-case-content__cover { width:196px; height:220px; border-radius:60px; margin-bottom:32px; } .sg-case-content h1 { font-size:clamp(38px,12vw,60px); } .sg-case-content__media { width:calc(100% - 16px); border-radius:0; } }
 @media(prefers-reduced-motion:reduce) { .sg-case-content__reveal { opacity:1; transform:none; transition:none; } }
+.sg-case-content__text a { color:inherit; text-decoration:underline; text-underline-offset:.2em; }
+.sg-case-content h3.sg-case-content__heading { font-size:21px; }
+.sg-case-content h4.sg-case-content__heading { font-size:18px; }

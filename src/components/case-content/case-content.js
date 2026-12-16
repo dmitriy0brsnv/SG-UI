@@ -2,6 +2,19 @@
   var SGUI=window.SGUI=window.SGUI||{};
   function safeUrl(value){try{var u=new URL(value,location.href);return ['http:','https:'].indexOf(u.protocol)>=0?u.href:'';}catch(e){return '';}}
   function make(tag,className,text){var el=document.createElement(tag);if(className)el.className=className;if(text)el.textContent=text;return el;}
+  function appendFormatted(element,text){
+    // Formatting is parsed into DOM nodes; content is never interpreted as HTML.
+    var pattern=/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g, last=0, match;
+    while((match=pattern.exec(text))){
+      element.appendChild(document.createTextNode(text.slice(last,match.index)));
+      var node;
+      if(match[1]){node=make('strong','',match[1]);}
+      else if(match[2]){node=make('em','',match[2]);}
+      else {var href=safeUrl(match[4]);if(href){node=make('a','',match[3]);node.href=href;node.target='_blank';node.rel='noopener noreferrer';}else node=document.createTextNode(match[0]);}
+      element.appendChild(node);last=pattern.lastIndex;
+    }
+    element.appendChild(document.createTextNode(text.slice(last)));
+  }
   SGUI.renderCase=function(data,root){
     root.replaceChildren();root.classList.add('sg-case-content');
     var hero=make('header','sg-case-content__hero');
@@ -11,8 +24,10 @@
     root.appendChild(hero);
     if(data.intro)root.appendChild(make('p','sg-case-content__intro',data.intro));
     (data.blocks||[]).forEach(function(block){var el;
-      if(block.type==='heading')el=make('h2','sg-case-content__heading',block.text);
+      if(block.type==='heading')el=make([2,3,4].indexOf(block.level)>=0?'h'+block.level:'h2','sg-case-content__heading',block.text);
       else if(block.type==='text')el=make('p','sg-case-content__text',block.text);
+      else if(block.type==='visual_text'){el=make('p','sg-case-content__text');(block.runs||[]).forEach(function(run){if(typeof run.text!=='string')return;var node=document.createTextNode(run.text);if(run.bold){var bold=make('strong');bold.appendChild(node);node=bold;}if(run.italic){var italic=make('em');italic.appendChild(node);node=italic;}if(run.href){var target=safeUrl(run.href);if(target&&target.indexOf('https://')===0){var a=make('a');a.href=target;a.target='_blank';a.rel='noopener noreferrer';a.appendChild(node);node=a;}}el.appendChild(node);});}
+      else if(block.type==='rich_text'){el=make('p','sg-case-content__text');appendFormatted(el,block.text||'');}
       else if(block.type==='list'){el=make(block.ordered?'ol':'ul','sg-case-content__list');(block.items||[]).forEach(function(item){el.appendChild(make('li','',item));});}
       else if((block.type==='image'||block.type==='video')&&safeUrl(block.url)){el=make(block.type==='image'?'img':'video','sg-case-content__media');el.src=safeUrl(block.url);if(block.type==='image'){el.alt=block.alt||'';el.loading='lazy';}else{el.controls=true;el.playsInline=true;el.preload='metadata';}}
       if(el){el.classList.add('sg-case-content__reveal');root.appendChild(el);}
