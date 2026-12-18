@@ -16,3 +16,6 @@
 .sg-case-content__text a { color:inherit; text-decoration:underline; text-underline-offset:.2em; }
 .sg-case-content h3.sg-case-content__heading { font-size:21px; }
 .sg-case-content h4.sg-case-content__heading { font-size:18px; }
+sg-kinescope { display:block; position:relative; overflow:hidden; aspect-ratio:16/9; background:#000; }
+sg-kinescope iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
+sg-kinescope.media-preview { width:100%; max-height:none; }

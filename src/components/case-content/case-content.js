@@ -2,6 +2,78 @@
   var SGUI=window.SGUI=window.SGUI||{};
   function safeUrl(value){try{var u=new URL(value,location.href);return ['http:','https:'].indexOf(u.protocol)>=0?u.href:'';}catch(e){return '';}}
   function make(tag,className,text){var el=document.createElement(tag);if(className)el.className=className;if(text)el.textContent=text;return el;}
+  // Accept only public Kinescope URLs. Never insert supplied markup or player options.
+  SGUI.kinescopeId=function(value){
+    try{
+      var url=new URL(value);
+      if(url.origin!=='https://kinescope.io'||url.username||url.password)return '';
+      var match=/^\/(?:embed\/)?([a-zA-Z0-9_-]{8,64})\/?$/.exec(url.pathname);
+      return match ? match[1] : '';
+    }catch(e){return '';}
+  };
+  if(window.customElements && !customElements.get('sg-kinescope')){
+    class CaseVideo extends HTMLElement {
+      connectedCallback(){
+        var id=SGUI.kinescopeId(this.dataset.url);
+        if(!id)return;
+        var base='https://kinescope.io/';
+        var container=this.closest('.sg-case-view,.case-preview');
+        this.near=false;
+        this.visible=false;
+        this.exited=false;
+        this.sync=()=>{
+          var covered=!container && document.querySelector('dialog[open]');
+          var play=!document.hidden && !covered && this.getClientRects().length &&
+            (this.visible || (this.near && !this.exited));
+          if(!play){this.replaceChildren();return;}
+          if(this.firstChild)return;
+          var frame=make('iframe');
+          frame.title=this.getAttribute('aria-label') || 'Видео проекта';
+          frame.allow='autoplay; encrypted-media';
+          frame.tabIndex=-1;
+          frame.src=base+'embed/'+id+'?background=1&autopause=0';
+          this.appendChild(frame);
+        };
+        this.size=()=>{
+          if(this.sized)return;
+          this.sized=true;
+          fetch(base+'oembed?url='+encodeURIComponent(base+id),{credentials:'omit',referrerPolicy:'no-referrer'})
+            .then(r=>r.ok?r.json():null).then(info=>{
+              if(!info)return;
+              var ratio=Number(info.width)/Number(info.height);
+              if(ratio>0.05 && ratio<20)this.style.aspectRatio=String(ratio);
+            }).catch(()=>{}); // Keep the default frame if metadata is unavailable.
+        };
+        document.addEventListener('visibilitychange',this.sync);
+        document.addEventListener('sg:preview',this.sync);
+        if(!window.IntersectionObserver){this.visible=true;this.size();this.sync();return;}
+        // Start approaching videos early, but release the player as soon as it leaves.
+        this.warm=new IntersectionObserver(entries=>{
+          this.near=entries[entries.length-1].isIntersecting;
+          if(this.near)this.size();else this.exited=false;
+          this.sync();
+        },{root:container,rootMargin:'320px 0px'});
+        this.screen=new IntersectionObserver(entries=>{
+          entries.forEach(entry=>{
+            if(this.visible&&!entry.isIntersecting)this.exited=true;
+            this.visible=entry.isIntersecting;
+            if(this.visible){this.exited=false;this.size();}
+          });
+          this.sync();
+        });
+        this.warm.observe(this);
+        this.screen.observe(this);
+      }
+      disconnectedCallback(){
+        if(this.warm)this.warm.disconnect();
+        if(this.screen)this.screen.disconnect();
+        document.removeEventListener('visibilitychange',this.sync);
+        document.removeEventListener('sg:preview',this.sync);
+        this.replaceChildren();
+      }
+    }
+    customElements.define('sg-kinescope',CaseVideo);
+  }
   function appendFormatted(element,text){
     // Formatting is parsed into DOM nodes; content is never interpreted as HTML.
     var pattern=/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g, last=0, match;
@@ -45,6 +117,11 @@
       else if(block.type==='visual_text'){el=make('p','sg-case-content__text');(block.runs||[]).forEach(function(run){if(typeof run.text!=='string')return;var node=document.createTextNode(run.text);if(run.bold){var bold=make('strong');bold.appendChild(node);node=bold;}if(run.italic){var italic=make('em');italic.appendChild(node);node=italic;}if(run.href){var target=safeUrl(run.href);if(target&&target.indexOf('https://')===0){var a=make('a');a.href=target;a.target='_blank';a.rel='noopener noreferrer';a.appendChild(node);node=a;}}el.appendChild(node);});}
       else if(block.type==='rich_text'){el=make('p','sg-case-content__text');appendFormatted(el,block.text||'');}
       else if(block.type==='list'){el=make(block.ordered?'ol':'ul','sg-case-content__list');(block.items||[]).forEach(function(item){el.appendChild(make('li','',item));});}
+      else if(block.type==='video' && SGUI.kinescopeId(block.url)){
+        el=make('sg-kinescope','sg-case-content__media');
+        el.dataset.url=block.url;
+        if(block.alt)el.setAttribute('aria-label',block.alt);
+      }
       else if((block.type==='image'||block.type==='video')&&safeUrl(block.url)){el=make(block.type==='image'?'img':'video','sg-case-content__media');el.src=safeUrl(block.url);if(block.type==='image'){el.alt=block.alt||'';el.loading='lazy';}else{el.controls=true;el.playsInline=true;el.preload='metadata';}}
       if(el){el.classList.add('sg-case-content__reveal');root.appendChild(el);}
     });
