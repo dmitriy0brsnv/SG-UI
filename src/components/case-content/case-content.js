@@ -102,11 +102,12 @@
     root.querySelectorAll('.sg-case-content__intro,.sg-case-content__text').forEach(function(el){observer.observe(el);});
     textObservers.set(root,observer);
   }
-  SGUI.renderCase=function(data,root){
+  SGUI.renderCase=function(data,root,coverSlot){
     if(textObservers.has(root))textObservers.get(root).disconnect();
     root.replaceChildren();root.classList.add('sg-case-content');
     var hero=make('header','sg-case-content__hero');
-    if(data.cover && safeUrl(data.cover)){var cover=make('img','sg-case-content__cover');cover.src=safeUrl(data.cover);cover.alt='';hero.appendChild(cover);}
+    if(coverSlot)hero.appendChild(coverSlot);
+    else if(data.cover && safeUrl(data.cover)){var cover=make('img','sg-case-content__cover');cover.src=safeUrl(data.cover);cover.alt='';hero.appendChild(cover);}
     hero.appendChild(make('h1','',data.title));
     if(data.website && safeUrl(data.website)){var link=make('a','sg-case-content__link',data.websiteLabel||data.website);link.href=safeUrl(data.website);link.target='_blank';link.rel='noopener noreferrer';hero.appendChild(link);}
     root.appendChild(hero);

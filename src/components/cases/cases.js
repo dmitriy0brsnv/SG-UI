@@ -2,42 +2,114 @@
   document.querySelectorAll('[data-sg-cases]').forEach(function (section) {
     var page=section.closest('[data-sg-page]'), content=page.querySelector('.sg-page-content'), dock=page.querySelector('.sg-dock');
     var view=document.createElement('section'); view.className='sg-case-view'; view.hidden=true; view.setAttribute('aria-label','Просмотр кейса');
-    var thumb=document.createElement('div'); thumb.className='sg-case-view__thumbnail'; view.appendChild(thumb); content.appendChild(view);
-    var active=false, busy=false, lastFocus=null;
-    function openCase(card) {
-      if(busy || active) return;
-      busy=true; active=true; lastFocus=document.activeElement;
-      var start=card.querySelector('.sg-case__visual').getBoundingClientRect();
-      var flight=document.createElement('div'); flight.className='sg-case-flight';
-      Object.assign(flight.style,{left:start.left+'px',top:start.top+'px',width:start.width+'px',height:start.height+'px'});
-      document.body.appendChild(flight); view.hidden=false; page.dispatchEvent(new Event('sg:case-visibility')); thumb.style.visibility='hidden';
-      if(card._caseData && window.SGUI.renderCase){ window.SGUI.renderCase(card._caseData,view); view.scrollTop=0; }
-      var target=view.querySelector('.sg-case-content__cover') || view.querySelector('h1') || thumb;
-      if(target.tagName==='IMG'){
-        var cover=target.cloneNode();
-        cover.className='sg-case__cover';
-        flight.appendChild(cover);
-      }
-      var end=target.getBoundingClientRect();
-      var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var animation=flight.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate('+(end.left-start.left)+'px,'+(end.top-start.top)+'px) scale('+(end.width/start.width)+','+(end.height/start.height)+')'}],{duration:reduced?0:500,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
-      animation.finished.catch(function(){}).then(function(){flight.remove();thumb.style.visibility='';busy=false;});
-      dock.dataset.sgCanGoBack='true';
+    content.appendChild(view);
+    view.tabIndex=-1;
+    var scroll=page.querySelector('.sg-content-scroll');
+    var image=null, slot=null, current=null, closing=false, motion=[], keyboard=false;
+    function animate(el,frames,options){
+      var animation=el.animate(frames,options);
+      motion.push(animation);
+      return animation.finished.catch(function(){});
     }
-    page.addEventListener('sg:back',function(event){if(!active)return;event.preventDefault();active=false;busy=false;view.hidden=true;page.dispatchEvent(new Event('sg:case-visibility'));dock.dataset.sgCanGoBack='false';if(lastFocus && lastFocus.focus)lastFocus.focus({preventScroll:true});});
-    function bindCard(card) {
+    async function transition(card,opening){
+      if(!view.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      var duration=opening?525:410;
+      var options={duration:duration,easing:'cubic-bezier(.22,.74,.18,1)',fill:'both'};
+      var frame=content.getBoundingClientRect();
+      var bounds=card.getBoundingClientRect();
+      var inset=[bounds.top-frame.top,frame.right-bounds.right,frame.bottom-bounds.bottom,bounds.left-frame.left];
+      var crop='inset('+inset.map(function(v){return Math.max(0,v)+'px';}).join(' ')+' round 32px)';
+      var target=slot;
+      var useCover=image && target && image.naturalWidth && target.getBoundingClientRect().top>=frame.top;
+      if(!opening && image && !useCover)card.querySelector(".sg-case__visual").appendChild(image);
+      var pending=[];
+      function between(a,b){return opening?[a,b]:[b,a];}
+      // If the user is deep in the case, collapse the current view without jumping to the top.
+      pending.push(animate(view,between({clipPath:crop,opacity:0},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}),options));
+      if(useCover){
+        var original=card.querySelector('.sg-case__visual');
+        function position(el){
+          var rect=el.getBoundingClientRect();
+          return {left:rect.left-frame.left+'px',top:rect.top-frame.top+'px',width:rect.width+'px',height:rect.height+'px',borderRadius:getComputedStyle(el).borderTopLeftRadius};
+        }
+        var small=position(original),large=position(target);
+        // Move the decoded image itself. Cloning it would fetch no-store media again.
+
+        image.classList.add('sg-case-flight');
+        content.appendChild(image);
+        pending.push(animate(image,between(small,large),options));
+      }
+      await Promise.all(pending);
+      if(useCover){
+        (opening?target:original).appendChild(image);
+        image.classList.remove('sg-case-flight');
+
+      }
+      motion.forEach(function(a){a.cancel();});
+      motion=[];
+    }
+    async function openCase(card,event){
+      if(current || !window.SGUI.renderCase)return;
+      current=card;
+      keyboard=event.detail===0;
+      view.hidden=false;
+      image=card.querySelector('.sg-case__cover');
+      slot=image?document.createElement('div'):null;
+      if(slot)slot.className='sg-case-content__cover';
+      window.SGUI.renderCase(card._caseData || {title:card.querySelector('.sg-case__title').textContent},view,slot);
+      view.scrollTop=0;
+      page.dispatchEvent(new Event('sg:case-visibility'));
+      dock.dataset.sgCanGoBack='true';
+      var opening=transition(card,true);
+      scroll.inert=true;
+      card.classList.remove('is-preview');
+      view.focus({preventScroll:true});
+      await opening;
+      if(image && slot && image.parentNode!==slot)slot.appendChild(image);
+    }
+    page.addEventListener('sg:back',async function(event){
+      if(!current)return;
+      event.preventDefault();
+      if(closing)return;
+      closing=true;
+      if(motion.length){
+        motion.forEach(function(a){a.finish();});
+        await new Promise(requestAnimationFrame);
+      }
+      var card=current;
+      dock.dataset.sgCanGoBack='false';
+      await transition(card,false);
+      if(image && image.parentNode===slot)card.querySelector('.sg-case__visual').appendChild(image);
+      image=null;
+      slot=null;
+      view.hidden=true;
+      view.replaceChildren();
+      scroll.inert=false;
+      current=null;
+      closing=false;
+      page.dispatchEvent(new Event('sg:case-visibility'));
+      if(keyboard)card.querySelector('.sg-case__hit').focus({preventScroll:true});
+    });
+    function clearPreview(){
+      section.querySelectorAll('.sg-case.is-preview').forEach(function(card){card.classList.remove('is-preview');});
+    }
+    document.addEventListener('pointerdown',function(event){
+      if(!event.target.closest('.sg-case.is-preview'))clearPreview();
+    });
+    function bindCard(card){
       var hit=card.querySelector('.sg-case__hit');
       var open=card.querySelector('.sg-case__open');
-      function activate(event) {
-        if (event.pointerType === 'touch' && !card.classList.contains('is-preview')) {
-          section.querySelectorAll('.sg-case.is-preview').forEach(function(other){other.classList.remove('is-preview');});
+      var pointer='';
+      hit.addEventListener('pointerdown',function(event){pointer=event.pointerType;});
+      hit.addEventListener('click',function(event){
+        if(event.detail!==0 && (event.pointerType||pointer)==='touch' && !card.classList.contains('is-preview')){
+          clearPreview();
           card.classList.add('is-preview');
           return;
         }
-        openCase(card);
-      }
-      hit.addEventListener('click',activate);
-      open.addEventListener('click',function(){openCase(card);});
+        openCase(card,event);
+      });
+      open.addEventListener('click',function(event){openCase(card,event);});
     }
     var configuredSource=section.getAttribute('data-sg-cases-source');
     // Existing Tilda embeds predate the feed attribute and contain demo cards.

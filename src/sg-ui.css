@@ -87,7 +87,7 @@ body.sg-ui {
   margin: 0;
   background: var(--sg-color-void);
   color: var(--sg-color-text);
-  font-family: Arial, sans-serif;
+  font-family: Inter, Arial, sans-serif;
 }
 
 /*
@@ -129,7 +129,7 @@ body.sg-ui {
   position: absolute;
   inset-inline: var(--sg-base-padding);
   inset-block-end: var(--sg-base-padding);
-  z-index: 2;
+  z-index: 6;
   display: flex;
   justify-content: center;
   pointer-events: none;
