@@ -1,5 +1,8 @@
 (function () {
   document.querySelectorAll('[data-sg-home]').forEach(function (home) {
+    // Previously published Tilda blocks still contain the original anchor.
+    var presentation=home.closest('[data-sg-page]').querySelector('[data-sg-dock-action][href="#sg-ui"]');
+    if(presentation) presentation.href='/sg_ui';
     var news=home.querySelector('.sg-news'), toggle=home.querySelector('[data-news-toggle]'), list=home.querySelector('.sg-news__list');
     function close(){
       list.hidden=true;
