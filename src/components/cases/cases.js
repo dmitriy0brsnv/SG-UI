@@ -33,6 +33,9 @@
           return {left:rect.left-frame.left+'px',top:rect.top-frame.top+'px',width:rect.width+'px',height:rect.height+'px',borderRadius:getComputedStyle(el).borderTopLeftRadius};
         }
         var small=position(original),large=position(target);
+        // Keep the crop continuous while the image moves outside its tile.
+        small.objectPosition=opening?getComputedStyle(image).objectPosition:'50% 0%';
+        large.objectPosition='50% 50%';
         // Move the decoded image itself. Cloning it would fetch no-store media again.
 
         image.classList.add('sg-case-flight');
