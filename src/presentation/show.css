@@ -12,9 +12,9 @@ body:not(.reveal) .sg-dock-trigger:not(:has(:focus-visible)) *{pointer-events:no
   #unsupported a{margin-top:32px;font-size:18px;color:inherit}
 }
 /* The Figma stage is scaled once. Live SG controls stay in CSS pixels. */
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;pointer-events:none;letter-spacing:-.02em;--ease:cubic-bezier(.22,1,.36,1)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;pointer-events:none;letter-spacing:-.02em;--ease:cubic-bezier(.25,.8,.25,1)}
 #stage>*{position:absolute;inset:0}
-#stage .fade{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+#stage .fade{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
 #stage .on{opacity:1;visibility:visible;transition-delay:var(--delay,0s)}
 #stage #brand{inset:124px 47px auto;transform-origin:50% 50%;transition:transform .85s var(--ease),opacity .38s}
 #brand img{display:block;width:100%}
@@ -26,7 +26,7 @@ body:not(.reveal) .sg-dock-trigger:not(:has(:focus-visible)) *{pointer-events:no
 #copy div{position:absolute;max-width:1590px;line-height:1.21;text-wrap:balance;transition:opacity .45s,transform .65s var(--ease)}
 #copy div:first-of-type:only-child{white-space:normal}
 #legacy{font-size:24px;font-weight:500}
-#legacy>*,#spam>*{position:absolute;transition:opacity .32s,transform .7s var(--ease),width .6s var(--ease),height .6s var(--ease)}
+#legacy>*,#spam>*{position:absolute;transition:opacity .32s,transform .8s var(--ease),width .6s var(--ease),height .6s var(--ease)}
 #logo,#cta{background:white;color:black;display:grid;place-items:center}
 #logo{left:73px;top:38px;font-size:18px;width:107px;height:31px;border-radius:40px}
 #city{left:228px;top:39px;display:flex;align-items:center;gap:8px}
@@ -74,11 +74,17 @@ body:not(.reveal) .sg-dock-trigger:not(:has(:focus-visible)) *{pointer-events:no
 .product b{top:550px;left:16px;background:white;color:black;border-radius:12px;padding:4px 10px;font-size:20px;letter-spacing:0}
 .product i{right:0;top:617px;width:56px;height:56px;background:white url(assets/plus.svg) center no-repeat;border-radius:20px}
 #cart{left:1161px;top:757px;background:#ff4eff;border-radius:200px 0 0;width:1238px;height:909px;padding:120px 220px;display:flex;align-items:flex-start;gap:30px;font-size:70px;letter-spacing:-.05em}
-#mock,#links,#bag{display:flex;align-items:center;justify-content:center;top:985px;left:50%;transform:translateX(-50%);gap:12px;font-size:18px;letter-spacing:-.02em;transition:opacity .3s,transform .55s var(--ease)}
-#mock>*{background:black;padding:18px;border-radius:24px;height:54px}
-#mock img{width:54px}
-#links,#bag{top:1011px;height:54px}
-#bag{background:#ff4eff;left:auto;right:21px;transform:none;border-radius:24px;width:144px}
+.sg-dock a.sg-button{text-decoration:none}
+#demo{position:absolute;inset:auto var(--sg-base-padding) var(--sg-base-padding);pointer-events:none;transition:opacity .22s}
+body.reveal #demo,body:has(.sg-dock-trigger :focus-visible,[data-sg-dock-state=expanded]) #demo{opacity:0;transition:none;visibility:hidden}
+#demo>div{position:absolute;bottom:0;left:50%;display:flex;gap:12px;opacity:0;transform:translate(-50%,18px);transition:opacity .25s,transform .52s var(--sg-motion-easing)}
+#demo>div.on{opacity:1;transform:translate(-50%,0)}
+#demo span,#demo #bag{display:flex;align-items:center;justify-content:center;gap:var(--sg-button-gap);padding:var(--sg-button-padding-y) var(--sg-button-padding-x);border:2px solid transparent;background:#000;border-radius:24px;font:var(--sg-button-font);letter-spacing:var(--sg-button-letter-spacing);white-space:nowrap}
+#demo img{width:18px;height:18px}
+#demo #bag{left:auto;right:0;background:#ff4eff;transform:translateY(18px)}
+#demo #bag.on{transform:none}
+#demo #links{gap:var(--sg-dock-padding)}
+#stage[data-step="31"] #window{height:calc(1080px - 98px / var(--scale,1))!important}
 #final{text-align:center;font-size:32px;transition:transform .95s var(--ease)}
 #final>*{position:absolute;left:50%;transform:translateX(-50%);letter-spacing:-.02em}
 #final img{top:298px;transition:transform .95s var(--ease)}
@@ -86,4 +92,4 @@ body:not(.reveal) .sg-dock-trigger:not(:has(:focus-visible)) *{pointer-events:no
 #final span{font-size:100px;line-height:1.2}
 #final b:last-of-type{top:1499px}
 #final div{top:1792px;width:592px}
-@media(prefers-reduced-motion:reduce){#stage *,#stage{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){#stage *,#stage,#demo,#demo>*{transition:none!important;animation:none!important}}

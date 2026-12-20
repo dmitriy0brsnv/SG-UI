@@ -3,13 +3,13 @@
   const stage = $('#stage'), dock = $('.sg-dock'), menu = $('[data-sg-dock-menu]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width:992px) and (pointer:fine) and (hover:hover)');
-  const ease = 'cubic-bezier(.22,1,.36,1)';
+  const ease = 'cubic-bezier(.25,.8,.25,1)';
   const expanded = () => dock.dataset.sgDockState === 'expanded';
   const scale = () => Math.min(innerWidth / 1920, $('.sg-page-content').clientHeight / 1080);
   new ResizeObserver(() => stage.style.setProperty('--scale',scale())).observe($('.sg-page-content'));
 
   // Index follows the frames from left to right, including the tall shop section.
-  let step = 0, offset = 0, timer, hideTimer;
+  let step = 0, timer, hideTimer;
   const messages = {
     2:'Это переосмысление дизайн системы',
     3:'Мы привыкли к тому, что интерфейс выглядит так',
@@ -88,22 +88,29 @@
     $('#spam').style.transitionDuration=n===10?'0s':'';
   }
   const end = 1080+1800;
-  function scrollShop(y, duration) {
-    offset=Math.max(0,Math.min(end,y));
-    $('#track').style.transition=reduced.matches?'none':'transform '+duration+'ms '+ease;
-    $('#track').style.transform='translateY(-'+offset+'px)';
-  }
   function shop(n,prev) {
     const section=$('#shop');
     show(section,n>=28 && n<=32);
     section.style.transform=n>32?'translateY(-110%)':n<28?'scale(.93)':'none';
     $('#window').style.height=(n===32?235:n===31?984:1060)+'px';
-    show($('#mock'),n===28 || n===30);
-    show($('#links'),n>=31,150);
-    show($('#bag'),n>=31,150);
-    if(n!==29) scrollShop(n>=30?end:0,prev===29?220:0);
+    show($('#mock'),n>=28 && n<=30);
+    show($('#links'),n===31 || n===32,150);
+    show($('#bag'),n===31 || n===32,150);
+    const track=$('#track');
+    track.getAnimations().forEach(a=>a.cancel());
+    track.style.transition='none';
+    track.style.transform='translateY(-'+(n>=30?end:n===29?1440:0)+'px)';
+    if(n===29 && prev===28 && !reduced.matches) {
+      track.style.transform='translateY(-'+end+'px)';
+      track.animate([0,1080,1800,end].map((y,i)=>({
+        transform:'translateY(-'+y+'px)', offset:[0,.36,.65,1][i],
+        easing:['cubic-bezier(.45,0,.65,.7)','linear','cubic-bezier(.35,.3,.55,1)','linear'][i]
+      })),{duration:4800});
+    }
   }
-  function reveal(value) {
+  let nearDock=false;
+  function reveal(value=nearDock) {
+    nearDock=value;
     document.body.classList.toggle('reveal',value || step>=33 || expanded());
   }
   function go(n) {
@@ -112,7 +119,7 @@
     step=n;
     if(document.activeElement===menu) menu.blur();
     stage.dataset.step=n;
-    reveal(false);
+    reveal();
     const intro=n===0 || n===33;
     show($('#brand'),intro,n===33?320:0);
     $('#brand').style.transform=intro?'none':'translateY(28px) scaleY(.22)';
@@ -131,42 +138,40 @@
     final.querySelector('img').style.transform='translateX(-50%) rotate('+(n===35?180:n===34?0:-90)+'deg)';
     final.querySelector('b').style.opacity=n>=34?1:0;
     final.setAttribute('aria-hidden',String(n<34));
-    // Short in-between poses run without requiring another wheel gesture.
-    const holds={5:1500,7:870,8:740,15:640,17:520,18:800,20:650,22:480,23:850,25:630,26:820,31:1900,32:920};
-    if(holds[n] && n>prev && !reduced.matches) timer=setTimeout(()=>go(n+1),holds[n]);
+    timer=null;
+    if(n>prev && holds[n] && !reduced.matches) {
+      timer=setTimeout(()=>go(n+1),holds[n]);
+    }
   }
-  go(0);
 
-  // A wheel burst advances one slide. Inside the store, preserve wheel distance.
+  // Each sequence stops at a reading break. Reverse navigation returns
+  // to the preceding break without replaying intermediate poses backwards.
+  const holds={
+    4:1350,5:1300,6:1500,7:850,8:750,9:1250,
+    14:1100,15:720,16:530,17:630,18:900,19:350,20:650,21:500,
+    22:650,23:950,24:850,25:750,26:950,
+    28:1650,29:4800,30:1650,31:1950,32:1050
+  };
+  go(0);
   let last=-Infinity, lock=0, sum=0, direction=0;
   function move(delta,keyboard=false) {
     if(!desktop.matches || expanded()) return;
     const dir=Math.sign(delta), now=performance.now();
     if(!dir) return;
-    if(!keyboard && step!==29 && now<lock) {
-      last=now;
-      return;
-    }
-    if(step===29 || step===28 && dir>0 || step===30 && dir<0) {
-      if(step!==29) go(29);
-      scrollShop(offset+(keyboard?dir*820:delta/scale()),keyboard?440:100);
-      if(offset===0 || offset===end) {
-        go(offset===0?28:30);
-        lock=now+550;
-      }
-      last=now;
-      direction=dir;
-      return;
-    }
-    if(now-last>155 || dir!==direction) sum=0;
+    if(now-last>100 || dir!==direction) sum=0;
     last=now;
+    const reverse=direction!==dir;
     direction=dir;
-    if(!keyboard && sum===Infinity) return;
+    if(!keyboard && (!reverse && now<lock || sum===Infinity)) return;
     sum+=Math.abs(delta);
-    if(!keyboard && sum<22) return;
+    if(!keyboard && sum<12) return;
     sum=Infinity;
-    lock=now+480;
-    const next=step+dir;
+    lock=now+340;
+    if(timer && dir>0 && !keyboard) return;
+    let next=step+dir;
+    if(dir<0 && !reduced.matches) {
+      while(next>0 && holds[next]) next--;
+    }
     if(next>=0 && next<=35) go(next);
   }
   addEventListener('wheel',event=>{
@@ -205,5 +210,5 @@
     }else if(!hideTimer) hideTimer=setTimeout(()=>{hideTimer=null;reveal(false)},480);
   });
   document.documentElement.addEventListener('pointerleave',()=>reveal(false));
-  new MutationObserver(()=>reveal(false)).observe(dock,{attributes:true,attributeFilter:['data-sg-dock-state']});
+  new MutationObserver(()=>reveal()).observe(dock,{attributes:true,attributeFilter:['data-sg-dock-state']});
 })();
