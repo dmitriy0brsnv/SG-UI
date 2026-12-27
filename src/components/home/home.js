@@ -215,7 +215,17 @@
     if(!choice&&!prompt.open){
       opener=document.activeElement;
       compact(true);
-      prompt.show();
+      const mobile=matchMedia('(max-width: 991px)');
+      function showBanner(){
+        if(mobile.matches)prompt.showModal();
+        else prompt.show();
+      }
+      mobile.addEventListener('change',()=>{
+        if(!prompt.open||!prompt.classList.contains('is-banner'))return;
+        prompt.close();
+        showBanner();
+      });
+      showBanner();
     }
   });
 }());
