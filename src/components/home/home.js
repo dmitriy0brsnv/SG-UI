@@ -154,7 +154,8 @@
     }
     configure.onclick=openSettings;
     ok.onclick=()=>decide(true);
-    page.append(prompt);
+    // Inherit the live dock height from the same shell as the content.
+    home.closest('.sg-page-shell').append(prompt);
     function openSettings(){
       if(prompt.open){
         if(!prompt.classList.contains('is-banner'))return;
@@ -217,7 +218,7 @@
       compact(true);
       const mobile=matchMedia('(max-width: 991px)');
       function showBanner(){
-        if(mobile.matches)prompt.showModal();
+        if(mobile.matches){prompt.showModal();prompt.focus({preventScroll:true});}
         else prompt.show();
       }
       mobile.addEventListener('change',()=>{

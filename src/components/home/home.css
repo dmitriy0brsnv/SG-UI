@@ -59,11 +59,11 @@
 
 @media(max-width:991px){
   .sg-consent.is-banner{
-    inset:auto 0 max(var(--sg-base-padding),env(safe-area-inset-bottom)) 0;
+    inset:auto 0 calc(var(--sg-dock-frame-height) + var(--sg-base-padding)) 0;
     margin-inline:auto;
-    max-height:calc(100dvh - 2 * var(--sg-base-padding) - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 2 * var(--sg-base-padding) - var(--sg-dock-frame-height));
   }
   .sg-consent.is-banner::backdrop{background:transparent;touch-action:none}
-  [data-sg-page]:has(> .sg-consent[open]) .sg-content-scroll{overflow-y:hidden;touch-action:none}
-  [data-sg-page]:has(> .sg-consent.is-banner[open]) .sg-dock-trigger{visibility:hidden}
+  .sg-page-shell:has(> .sg-consent[open]) .sg-content-scroll{overflow-y:hidden;touch-action:none}
+  .sg-page-shell:has(> .sg-consent.is-banner[open]) .sg-dock-trigger{visibility:hidden}
 }
