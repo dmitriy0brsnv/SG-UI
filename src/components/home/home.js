@@ -115,12 +115,10 @@
     }
     const footer=document.createElement('footer');
     footer.className='sg-footer';
-    const brand=document.createElement('strong');
-    brand.textContent='Dima Design';
     const links=document.createElement('div');
     const settings=control('Настройки cookie');
     links.append(control('Политика файлов cookie',policy),settings);
-    footer.append(brand,links);
+    footer.append(links);
     home.append(footer);
 
     prompt=document.createElement('dialog');
@@ -137,11 +135,32 @@
     const actions=document.createElement('div');
     const deny=control('Только необходимые'),accept=control('Согласен на видео');
     actions.append(deny,accept);
-    prompt.append(details,state,actions);
+    const banner=document.createElement('p');
+    banner.append('Сайт использует ',Object.assign(details.cloneNode(),{textContent:'файлы cookie'}),'. Нажимая «ОК», вы разрешаете загрузку видео Kinescope и сбор статистики просмотров.');
+    const configure=control('Настройки cookie'),ok=control('ОК');
+    const quick=document.createElement('div');
+    quick.append(configure,ok);
+    prompt.append(details,state,actions,banner,quick);
+    function compact(on){
+      prompt.classList.toggle('is-banner',on);
+      for(const child of prompt.children)child.hidden=on!==(child===banner||child===quick);
+      if(on){
+        prompt.removeAttribute('aria-labelledby');
+        prompt.setAttribute('aria-label','Файлы cookie');
+      }else{
+        prompt.removeAttribute('aria-label');
+        prompt.setAttribute('aria-labelledby','sg-consent-title');
+      }
+    }
+    configure.onclick=openSettings;
+    ok.onclick=()=>decide(true);
     page.append(prompt);
     function openSettings(){
-      if(prompt.open)return;
-      opener=document.activeElement;
+      if(prompt.open){
+        if(!prompt.classList.contains('is-banner'))return;
+        prompt.close();
+      }else opener=document.activeElement;
+      compact(false);
       state.textContent=allowed()?'Сейчас видео разрешены':choice?'Сейчас только необходимые cookie':'';
       prompt.showModal();
     }
@@ -166,6 +185,7 @@
         choice=record?.version===1 && typeof record.video==='boolean' &&
           Number.isSafeInteger(record.at) && record.at<=Date.now()?record:null;
       }catch{choice=null}
+      if(choice&&prompt.open&&prompt.classList.contains("is-banner"))prompt.close();
       sync();
     }
     function decide(video){
@@ -192,6 +212,10 @@
     window.addEventListener('hashchange',fromPolicy);
     restore();
     fromPolicy();
-    if(!choice)openSettings();
+    if(!choice&&!prompt.open){
+      opener=document.activeElement;
+      compact(true);
+      prompt.show();
+    }
   });
 }());
