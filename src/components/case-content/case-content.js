@@ -22,6 +22,17 @@
         this.visible=false;
         this.exited=false;
         this.sync=()=>{
+          if(!SGUI.videoAllowed?.()){
+            if(!this.querySelector('button')){
+              const button=make('button','sg-button','Настроить видео и cookie');
+              button.type='button';
+              button.onclick=()=>document.dispatchEvent(new Event('sg:settings'));
+              this.replaceChildren(button);
+            }
+            return;
+          }
+          if(this.querySelector('button'))this.replaceChildren();
+          if(this.near||this.visible)this.size();
           var covered=!container && document.querySelector('dialog[open]');
           var play=!document.hidden && !covered && this.getClientRects().length &&
             (this.visible || (this.near && !this.exited));
@@ -35,7 +46,7 @@
           this.appendChild(frame);
         };
         this.size=()=>{
-          if(this.sized)return;
+          if(this.sized||!SGUI.videoAllowed?.())return;
           this.sized=true;
           fetch(base+'oembed?url='+encodeURIComponent(base+id),{credentials:'omit',referrerPolicy:'no-referrer'})
             .then(r=>r.ok?r.json():null).then(info=>{
@@ -44,6 +55,8 @@
               if(ratio>0.05 && ratio<20)this.style.aspectRatio=String(ratio);
             }).catch(()=>{}); // Keep the default frame if metadata is unavailable.
         };
+        document.addEventListener('sg:consent',this.sync);
+        this.sync();
         document.addEventListener('visibilitychange',this.sync);
         document.addEventListener('sg:preview',this.sync);
         if(!window.IntersectionObserver){this.visible=true;this.size();this.sync();return;}
@@ -67,6 +80,7 @@
       disconnectedCallback(){
         if(this.warm)this.warm.disconnect();
         if(this.screen)this.screen.disconnect();
+        document.removeEventListener('sg:consent',this.sync);
         document.removeEventListener('visibilitychange',this.sync);
         document.removeEventListener('sg:preview',this.sync);
         this.replaceChildren();

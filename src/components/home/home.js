@@ -100,22 +100,98 @@
     toggle.addEventListener('click',function(){ if(!list.hidden){close();return;} list.hidden=false; toggle.setAttribute('aria-expanded','true'); toggle.textContent='Закрыть'; });
     document.addEventListener('pointerdown',function(e){if(!list.hidden&&!news.contains(e.target))close();});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
-    var cookie=home.querySelector('.sg-cookie');
-    var page=home.closest('[data-sg-page]'), trigger=page.querySelector('.sg-dock-trigger');
-    var mobile=window.matchMedia('(max-width: 991px)');
-    var cookieVisible=true;
-    function updateCookie(){ var blocked=!cookie.hidden && cookieVisible && mobile.matches && !page.querySelector('.sg-case-view:not([hidden])'); if(trigger) trigger.inert=blocked; home.closest('.sg-page-content').classList.toggle('sg-cookie-blocking',blocked); }
-    try { if(localStorage.getItem('sg-cookie-notice')==='accepted') cookie.hidden=true; } catch(e) {}
-    updateCookie();
-    if ('IntersectionObserver' in window) {
-      var visibility=new IntersectionObserver(function(entries){
-        cookieVisible=entries[entries.length-1].isIntersecting;
-        updateCookie();
-      },{root:page.querySelector('.sg-content-scroll')});
-      visibility.observe(cookie);
+    const page=home.closest('[data-sg-page]');
+    // Older Tilda embeds still have the original one-button notice.
+    home.querySelector('.sg-cookie')?.remove();
+    const policy='https://dmitriy0brsnv.github.io/SG-UI/cookies/';
+    const key='sg-cookie-choice-v1', lifetime=180*86400000;
+    let choice=null, expiry, prompt, opener;
+    function control(text,href){
+      const el=document.createElement(href?'a':'button');
+      el.className='sg-button';
+      if(href)el.href=href;else el.type='button';
+      el.textContent=text;
+      return el;
     }
-    page.addEventListener('sg:case-visibility',updateCookie);
-    mobile.addEventListener('change',updateCookie);
-    cookie.querySelector('button').addEventListener('click',function(e){e.stopPropagation(); try{localStorage.setItem('sg-cookie-notice','accepted');}catch(e){} cookie.classList.add('is-closing'); setTimeout(function(){cookie.hidden=true;updateCookie();},250);});
+    const footer=document.createElement('footer');
+    footer.className='sg-footer';
+    const brand=document.createElement('strong');
+    brand.textContent='Dima Design';
+    const links=document.createElement('div');
+    const settings=control('Настройки cookie');
+    links.append(control('Политика файлов cookie',policy),settings);
+    footer.append(brand,links);
+    home.append(footer);
+
+    prompt=document.createElement('dialog');
+    prompt.className='sg-consent';
+    prompt.setAttribute('aria-labelledby','sg-consent-title');
+    prompt.innerHTML='<h2 id="sg-consent-title">Файлы cookie</h2>'+
+      '<p>Технические cookie защищают сайт от атак. Тильда ведёт статистику без аналитических cookie.</p>'+
+      '<p>С вашего согласия загрузим видео Kinescope. Плеер получит IP-адрес, сведения о браузере и просмотрах для показа видео и статистики. Он может использовать cookie и хранилище браузера.</p>'+
+      '<p>Выбор сохраним на 180 дней. Его можно изменить внизу главной.</p>';
+    const details=document.createElement('a');
+    details.href=policy;details.target='_blank';details.rel='noopener';
+    details.textContent='Политика файлов cookie ↗';
+    const state=document.createElement('p');
+    const actions=document.createElement('div');
+    const deny=control('Только необходимые'),accept=control('Согласен на видео');
+    actions.append(deny,accept);
+    prompt.append(details,state,actions);
+    page.append(prompt);
+    function openSettings(){
+      if(prompt.open)return;
+      opener=document.activeElement;
+      state.textContent=allowed()?'Сейчас видео разрешены':choice?'Сейчас только необходимые cookie':'';
+      prompt.showModal();
+    }
+    function allowed(){
+      return choice?.video===true && Date.now()<choice.at+lifetime;
+    }
+    function sync(){
+      clearTimeout(expiry);
+      if(choice){
+        const left=choice.at+lifetime-Date.now();
+        if(left<=0){
+          choice=null;
+          try{localStorage.removeItem(key)}catch{}
+        }else expiry=setTimeout(sync,Math.min(left,2147483647));
+      }
+      document.dispatchEvent(new Event('sg:consent'));
+    }
+    function restore(){
+      try{
+        localStorage.removeItem('sg-cookie-notice');
+        const record=JSON.parse(localStorage.getItem(key));
+        choice=record?.version===1 && typeof record.video==='boolean' &&
+          Number.isSafeInteger(record.at) && record.at<=Date.now()?record:null;
+      }catch{choice=null}
+      sync();
+    }
+    function decide(video){
+      choice={version:1,video,at:Date.now()};
+      try{localStorage.setItem(key,JSON.stringify(choice))}
+      catch{try{localStorage.removeItem(key)}catch{}}
+      prompt.close();sync();
+      if(opener?.isConnected)opener.focus({preventScroll:true});
+    }
+    window.SGUI=window.SGUI||{};
+    window.SGUI.videoAllowed=allowed;
+    document.addEventListener('sg:settings',openSettings);
+    settings.onclick=openSettings;
+    deny.onclick=()=>decide(false);
+    accept.onclick=()=>decide(true);
+    prompt.addEventListener('cancel',e=>{if(!choice)e.preventDefault()});
+    window.addEventListener('storage',e=>{if(e.key===key||!e.key)restore()});
+    window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
+    function fromPolicy(){
+      if(location.hash!=='#cookie-settings')return;
+      openSettings();
+      history.replaceState(history.state,'',location.pathname+location.search);
+    }
+    window.addEventListener('hashchange',fromPolicy);
+    restore();
+    fromPolicy();
+    if(!choice)openSettings();
   });
 }());
