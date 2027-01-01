@@ -96,7 +96,7 @@
   .has-news-panel .sg-news{visibility:hidden}
   .sg-news-panel{display:flex!important;position:absolute;right:0;top:0;bottom:var(--sg-dock-frame-height);width:var(--rail);background:#000;color:white;flex-direction:column;align-items:flex-start;gap:30px;padding:calc(var(--hero-y) + 6px) 0 0;transform:translateX(100%);visibility:hidden;transition:transform var(--sg-motion-duration) var(--sg-motion-easing),visibility 0s var(--sg-motion-duration)}
   .has-news-panel .sg-news-panel{transform:none;visibility:visible;transition-delay:0s}
-  .sg-news-panel .sg-news__list{width:100%;max-height:none;min-height:0;align-content:start;padding-bottom:24px}
+  .sg-news-panel .sg-news__list{width:100%;max-height:none;min-height:0;align-content:start;padding-inline:var(--sg-base-padding);padding-bottom:24px}
   .sg-news-panel .sg-news__thumb{object-fit:cover}
   .sg-news-panel .sg-news__item{cursor:pointer;text-align:left;font-family:Inter,Arial,sans-serif;max-width:100%}
   .sg-news-panel .sg-news__copy span{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
