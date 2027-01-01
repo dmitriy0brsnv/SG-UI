@@ -75,6 +75,7 @@
       if(desktop.matches&&toggle.offsetWidth)hero.style.setProperty('--news-slot','calc('+toggle.offsetWidth+'px + var(--sg-base-padding))');
     }
     if('ResizeObserver' in window)new ResizeObserver(reserveNews).observe(toggle);
+    else window.addEventListener('resize',reserveNews);
     function openPanel(){
       panel.append(list);
       list.hidden=false;
