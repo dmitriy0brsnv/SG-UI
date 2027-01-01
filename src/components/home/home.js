@@ -30,14 +30,139 @@
     home.closest('.sg-page-content').append(viewer);
     var scroll=home.closest('.sg-content-scroll'), nav=home.closest('[data-sg-page]');
     var dock=nav.querySelector('.sg-dock');
+    const shell=home.closest('.sg-page-shell'),hero=home.querySelector('.sg-home__hero');
+    const desktop=matchMedia('(min-width:992px)');
+    const orderUrl='https://t.me/dima_beresnev';
+    const order=control('заказать',orderUrl);
+    order.classList.add('sg-home__cta');
+    order.dataset.sgRole='cta';
+    const dockOrder=dock.querySelector('[href="#contact"]');
+    function orderTarget(){
+      if(dockOrder)dockOrder.setAttribute('href',desktop.matches?orderUrl:'#contact');
+    }
+    orderTarget();
+    desktop.addEventListener('change',orderTarget);
+    const language=control('EN');
+    language.classList.add('sg-home__language');
+    language.setAttribute('aria-label','English');
+    hero.append(order,language);
+    const panel=document.createElement('aside'),dismiss=control('Закрыть');
+    panel.className='sg-news-panel';
+    panel.setAttribute('aria-label','Новости');
+    panel.inert=true;
+    panel.append(dismiss);
+    shell.append(panel);
+    let fromPanel=false,lastStory;
+    function spaceForToggle(){
+      hero.style.setProperty('--notification',news.hidden?'0px':(toggle.offsetWidth+10)+'px');
+    }
+    if('ResizeObserver' in window)new ResizeObserver(spaceForToggle).observe(toggle);
+    function openPanel(){
+      panel.append(list);
+      list.hidden=false;
+      toggle.setAttribute('aria-expanded','true');
+      panel.inert=false;
+      shell.classList.add('has-news-panel');
+      dock.dataset.sgCanGoBack='true';
+      (lastStory||dismiss).focus({preventScroll:true});
+    }
+    function hidePanel(){
+      if(panel.inert)return;
+      panel.inert=true;
+      shell.classList.remove('has-news-panel');
+      dock.dataset.sgCanGoBack='false';
+      toggle.setAttribute('aria-expanded','false');
+      // Keep the list in place while the panel slides out.
+      setTimeout(()=>{
+        if(panel.inert&&panel.contains(list)){list.hidden=true;news.append(list);}
+      },320);
+      toggle.focus({preventScroll:true});
+    }
+    dismiss.onclick=hidePanel;
+    desktop.addEventListener('change',()=>{
+      hidePanel();
+      list.hidden=true;news.append(list);close();
+      spaceForToggle();
+    });
+    let translations,toggleEnglish;
+    language.onclick=async()=>{
+      language.disabled=true;language.removeAttribute('title');
+      try{
+        translations??=await fetch(window.SGUI.assetBase+'components/home/en.json').then(res=>{
+          if(!res.ok)throw Error('English unavailable');
+          return res.json();
+        });
+        if(!desktop.matches)return;
+        if(!toggleEnglish)installLanguage(translations);
+        toggleEnglish();
+      }catch{language.title='Не удалось загрузить перевод. Попробуйте ещё раз';}
+      finally{language.disabled=false}
+    };
+    function installLanguage(words){
+      let english=false;
+      const originals=new WeakMap();
+      const art=[['.sg-home__title','hero-title-en'],['.sg-cases__heading img','cases-heading-en']].map(([selector,file])=>{
+        const el=home.querySelector(selector);
+        return {el,ru:el.src,en:window.SGUI.assetBase+'assets/'+file+'.png'};
+      });
+      function apply(node,key,value,write){
+        if(!value)return;
+        let saved=originals.get(node);
+        if(!saved){saved=new Map(); originals.set(node,saved);}
+        const old=saved.get(key);
+        if(old&&old.en===value){
+          if(!english){write(old.ru);saved.delete(key);}
+          return;
+        }
+        if(!english||!/[а-яё]/i.test(value))return;
+        const clean=value.trim();
+        let en=words[clean];
+        if(clean.startsWith('Открыть кейс ')){
+          const title=clean.slice(13);
+          en='Open project '+(words[title]||title);
+        }
+        if(node.parentElement?.dataset.sgDate){
+          en=new Date(node.parentElement.dataset.sgDate+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+        }
+        if(!en||typeof en!=='string')return;
+        const result=value.replace(clean,()=>en);
+        saved.set(key,{ru:value,en:result});write(result);
+      }
+      function walk(node){
+        if(node.nodeType===3){apply(node,'text',node.data,v=>node.data=v);return}
+        if(node.nodeType!==1||node.matches('script,style,template'))return;
+        for(const key of ['aria-label','alt','title'])apply(node,key,node.getAttribute(key),v=>node.setAttribute(key,v));
+        node.childNodes.forEach(walk);
+      }
+      const observer=new MutationObserver(records=>{
+        for(const record of records){
+          if(record.type==='childList')record.addedNodes.forEach(walk);
+          else walk(record.target);
+        }
+      });
+      toggleEnglish=()=>{
+        observer.disconnect();
+        english=!english;
+        shell.lang=english?'en':'ru';
+        language.textContent=english?'RU':'EN';
+        language.setAttribute('aria-label',english?'Русский':'English');
+        art.forEach(a=>a.el.src=english?a.en:a.ru);
+        walk(shell);
+        if(english)observer.observe(shell,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','alt','title']});
+        spaceForToggle();
+      };
+      desktop.addEventListener('change',()=>{if(english&&!desktop.matches)toggleEnglish()});
+    }
     function articleOpen(item){
       if(!window.SGUI?.renderCase || !viewer.hidden)return;
-      close();
+      fromPanel=!panel.inert;
+      if(fromPanel){lastStory=document.activeElement?.closest('.sg-news__item');hidePanel();}
+      else close();
       viewer.hidden=false;
       viewer.scrollTop=0;
       window.SGUI.renderCase(item,viewer);
       var date=label('meta',formatDate(item.date));
-      viewer.querySelector('.sg-case-content__hero').append(date);
+      date.dataset.sgDate=item.date;viewer.querySelector('.sg-case-content__hero').append(date);
       scroll.inert=true;
       dock.dataset.sgCanGoBack='true';
       nav.dispatchEvent(new Event('sg:case-visibility'));
@@ -49,15 +174,20 @@
       viewer.hidden=true;viewer.replaceChildren();scroll.inert=false;
       dock.dataset.sgCanGoBack='false';
       nav.dispatchEvent(new Event('sg:case-visibility'));
-      toggle.focus({preventScroll:true});
+      if(fromPanel&&desktop.matches)openPanel();
+      else toggle.focus({preventScroll:true});
     }
     nav.addEventListener('sg:back',function(e){
+      if(!panel.inert){e.preventDefault();hidePanel();return;}
       if(viewer.hidden)return;
       e.preventDefault();
       articleClose();
     });
     document.addEventListener('keydown',function(e){
-      if(e.key==='Escape'&&!viewer.hidden)articleClose();
+      if(e.key!=='Escape'||prompt.open)return;
+      if(!viewer.hidden)articleClose();
+      else if(!panel.inert)hidePanel();
+      else if(!desktop.matches)close();
     });
     function formatDate(date){
       return new Date(date+'T00:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -71,13 +201,13 @@
           var button=document.createElement('button'), copy=label('copy','');
           button.className='sg-news__item';button.type='button';
           copy.append(label('meta','Новость'),label('headline',item.title),label('meta',formatDate(item.date)));
-          button.append(thumb(item),copy);
+          copy.lastChild.dataset.sgDate=item.date;button.append(thumb(item),copy);
           button.addEventListener('click',function(){articleOpen(item);});
           list.append(button);
         });
         function ready(){
           if(!window.SGUI?.renderCase)return;
-          close();news.hidden=false;news.style.removeProperty('display');
+          close();news.hidden=false;news.style.removeProperty('display');spaceForToggle();
         }
         if(window.SGUI?.renderCase)ready();
         else window.addEventListener('load',ready,{once:true});
@@ -97,9 +227,8 @@
       toggle.appendChild(document.createTextNode('Что нового?'));
     }
     close();
-    toggle.addEventListener('click',function(){ if(!list.hidden){close();return;} list.hidden=false; toggle.setAttribute('aria-expanded','true'); toggle.textContent='Закрыть'; });
-    document.addEventListener('pointerdown',function(e){if(!list.hidden&&!news.contains(e.target))close();});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+    toggle.addEventListener('click',function(){ if(desktop.matches){lastStory=null;openPanel();return;} if(!list.hidden){close();return;} list.hidden=false; toggle.setAttribute('aria-expanded','true'); toggle.textContent='Закрыть'; });
+    document.addEventListener('pointerdown',function(e){if(!panel.inert){if(!panel.contains(e.target)&&!e.target.closest('.sg-dock-trigger,.sg-home__language,.sg-dock'))hidePanel();}else if(!desktop.matches&&!list.hidden&&!news.contains(e.target))close();});
     const page=home.closest('[data-sg-page]');
     // Older Tilda embeds still have the original one-button notice.
     home.querySelector('.sg-cookie')?.remove();

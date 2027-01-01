@@ -137,7 +137,11 @@
         el.dataset.url=block.url;
         if(block.alt)el.setAttribute('aria-label',block.alt);
       }
-      else if((block.type==='image'||block.type==='video')&&safeUrl(block.url)){el=make(block.type==='image'?'img':'video','sg-case-content__media');el.src=safeUrl(block.url);if(block.type==='image'){el.alt=block.alt||'';el.loading='lazy';}else{el.controls=true;el.playsInline=true;el.preload='metadata';}}
+      else if((block.type==='image'||block.type==='video')&&safeUrl(block.url)){el=make(block.type==='image'?'img':'video','sg-case-content__media');el.src=safeUrl(block.url);if(block.type==='image'){el.alt=block.alt||'';
+        if(Number.isInteger(block.width)&&block.width>=10&&block.width<100){
+          el.style.maxWidth='min('+block.width+'%, '+(14.4*block.width)+'px)';
+        }
+        el.loading='lazy';}else{el.controls=true;el.playsInline=true;el.preload='metadata';}}
       if(el){el.classList.add('sg-case-content__reveal');root.appendChild(el);}
     });
     alignText(root);

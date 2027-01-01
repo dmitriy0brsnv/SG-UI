@@ -33,3 +33,14 @@
 .sg-button__icon { display: grid; flex: 0 0 var(--sg-button-icon-size); place-items: center; inline-size: var(--sg-button-icon-size); block-size: var(--sg-button-icon-size); }
 .sg-button__icon svg { inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .sg-button__label[hidden], .sg-button__icon[hidden] { display: none; }
+
+/* SG CTA · Figma 120:393 */
+.sg-ui a.sg-button[data-sg-role="cta"]{
+  padding:0;border:0;border-radius:0;background:none;color:#fe3cf7!important;
+  font:900 var(--sg-cta-size,100px)/1 Inter,Arial,sans-serif;letter-spacing:-.02em;
+  text-decoration:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.09em;
+  transition:text-decoration-thickness .18s ease,color .18s ease;
+}
+.sg-ui a.sg-button[data-sg-role="cta"]:is(:hover,:focus-visible,:active){text-decoration-thickness:.2em!important}
+.sg-ui a.sg-button[data-sg-role="cta"]:active{color:white!important}
+.sg-ui a.sg-button[data-sg-role="cta"]:focus-visible{outline:2px solid white;outline-offset:8px}
