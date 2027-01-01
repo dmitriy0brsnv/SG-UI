@@ -32,20 +32,38 @@
     var dock=nav.querySelector('.sg-dock');
     const shell=home.closest('.sg-page-shell'),hero=home.querySelector('.sg-home__hero');
     const desktop=matchMedia('(min-width:992px)');
+    // Older Tilda embeds still contain the original video and artwork.
+    const video=hero.querySelector('video');
+    if(video){video.pause();video.replaceChildren();video.removeAttribute('src');video.load();video.remove();}
+    const logo=hero.querySelector('.sg-home__logo'),title=hero.querySelector('.sg-home__title');
+    const assets=new URL('.',logo.src);
+    logo.src=new URL('design-logo.svg',assets);
+    title.src=new URL('design-title.png',assets);
     const orderUrl='https://t.me/dima_beresnev';
     const order=control('заказать',orderUrl);
     order.classList.add('sg-home__cta');
     order.dataset.sgRole='cta';
     const dockOrder=dock.querySelector('[href="#contact"]');
-    function orderTarget(){
-      if(dockOrder)dockOrder.setAttribute('href',desktop.matches?orderUrl:'#contact');
+    if(dockOrder)dockOrder.href=orderUrl;
+    const artboard=document.createElement('div'),tools=document.createElement('div');
+    artboard.className='sg-home__art';
+    artboard.append(logo,title,order);
+    tools.className='sg-home__tools';
+    for(const id of ['vk','telegram']){
+      const social=control('');
+      social.classList.add('sg-home__social');
+      social.dataset.sgReady='true';
+      social.dataset.network=id;
+      social.setAttribute('aria-label',id==='vk'?'VK':'Telegram');
+      social.disabled=true;
+      const icon=document.createElement('img');
+      icon.src=new URL(id+'.svg',assets);icon.alt='';
+      social.append(icon);tools.append(social);
     }
-    orderTarget();
-    desktop.addEventListener('change',orderTarget);
     const language=control('EN');
     language.classList.add('sg-home__language');
     language.setAttribute('aria-label','English');
-    hero.append(order,language);
+    tools.append(language,news);hero.append(artboard,tools);
     const panel=document.createElement('aside'),dismiss=control('Закрыть');
     panel.className='sg-news-panel';
     panel.setAttribute('aria-label','Новости');
@@ -53,10 +71,10 @@
     panel.append(dismiss);
     shell.append(panel);
     let fromPanel=false,lastStory;
-    function spaceForToggle(){
-      hero.style.setProperty('--notification',news.hidden?'0px':(toggle.offsetWidth+10)+'px');
+    function reserveNews(){
+      if(desktop.matches&&toggle.offsetWidth)hero.style.setProperty('--news-slot','calc('+toggle.offsetWidth+'px + var(--sg-base-padding))');
     }
-    if('ResizeObserver' in window)new ResizeObserver(spaceForToggle).observe(toggle);
+    if('ResizeObserver' in window)new ResizeObserver(reserveNews).observe(toggle);
     function openPanel(){
       panel.append(list);
       list.hidden=false;
@@ -81,8 +99,7 @@
     dismiss.onclick=hidePanel;
     desktop.addEventListener('change',()=>{
       hidePanel();
-      list.hidden=true;news.append(list);close();
-      spaceForToggle();
+      list.hidden=true;news.append(list);close();reserveNews();
     });
     let translations,toggleEnglish;
     language.onclick=async()=>{
@@ -92,7 +109,7 @@
           if(!res.ok)throw Error('English unavailable');
           return res.json();
         });
-        if(!desktop.matches)return;
+
         if(!toggleEnglish)installLanguage(translations);
         toggleEnglish();
       }catch{language.title='Не удалось загрузить перевод. Попробуйте ещё раз';}
@@ -149,9 +166,9 @@
         art.forEach(a=>a.el.src=english?a.en:a.ru);
         walk(shell);
         if(english)observer.observe(shell,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','alt','title']});
-        spaceForToggle();
+
       };
-      desktop.addEventListener('change',()=>{if(english&&!desktop.matches)toggleEnglish()});
+
     }
     function articleOpen(item){
       if(!window.SGUI?.renderCase || !viewer.hidden)return;
@@ -207,7 +224,7 @@
         });
         function ready(){
           if(!window.SGUI?.renderCase)return;
-          close();news.hidden=false;news.style.removeProperty('display');spaceForToggle();
+          close();news.hidden=false;news.style.removeProperty('display');reserveNews();
         }
         if(window.SGUI?.renderCase)ready();
         else window.addEventListener('load',ready,{once:true});
@@ -227,8 +244,14 @@
       toggle.appendChild(document.createTextNode('Что нового?'));
     }
     close();
-    toggle.addEventListener('click',function(){ if(desktop.matches){lastStory=null;openPanel();return;} if(!list.hidden){close();return;} list.hidden=false; toggle.setAttribute('aria-expanded','true'); toggle.textContent='Закрыть'; });
-    document.addEventListener('pointerdown',function(e){if(!panel.inert){if(!panel.contains(e.target)&&!e.target.closest('.sg-dock-trigger,.sg-home__language,.sg-dock'))hidePanel();}else if(!desktop.matches&&!list.hidden&&!news.contains(e.target))close();});
+    toggle.addEventListener('click',function(){
+      if(desktop.matches){lastStory=null;openPanel();return;}
+      if(!list.hidden){close();return;}
+      list.hidden=false;
+      toggle.setAttribute('aria-expanded','true');
+      toggle.textContent='Закрыть';
+    });
+    document.addEventListener('pointerdown',function(e){if(!panel.inert){if(!panel.contains(e.target)&&!e.target.closest('.sg-dock-trigger,.sg-home__tools,.sg-dock'))hidePanel();}else if(!desktop.matches&&!list.hidden&&!news.contains(e.target))close();});
     const page=home.closest('[data-sg-page]');
     // Older Tilda embeds still have the original one-button notice.
     home.querySelector('.sg-cookie')?.remove();
